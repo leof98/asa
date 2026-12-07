@@ -198,7 +198,7 @@ select{font:14px var(--f-body);color:var(--fg);background:var(--bg);border:1px s
 .page .vimg img{display:block;max-width:100%}
 .page .vcap{margin:10pt 0 2pt}
 .page .mapin{width:470pt;margin:8pt 0 10pt}
-.page .mapin canvas{width:470pt;display:block}
+.page .mapin canvas,.page .mapin img.pdfjpg{width:470pt;display:block}
 .page .vh{font-size:12pt;font-weight:700;margin:26pt 0 4pt}
 .recbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 2px 2px;color:var(--map-fg);font-size:13px}
 .recbar label{display:flex;gap:6px;align-items:center}
@@ -241,7 +241,7 @@ select{font:14px var(--f-body);color:var(--fg);background:var(--bg);border:1px s
 .page .floors{display:grid;grid-template-columns:180pt 1fr;grid-auto-flow:column;column-gap:0;margin:20pt 0 0 36pt;row-gap:8.2pt}
 .page .floors b{font-weight:700}
 .page .mapwrap{position:absolute;left:85pt;width:470pt}
-.page .mapwrap canvas{width:470pt;display:block}
+.page .mapwrap canvas,.page .mapwrap img.pdfjpg{width:470pt;display:block}
 
 /* plano de fotos em A4 (595 × 842 pt): barra escura, seções numeradas com tabela e o mapa de cada uma */
 .page.a4{width:595.28pt;height:841.89pt;font-family:Helvetica,Arial,sans-serif;font-size:10pt;color:#1f2329}
@@ -270,7 +270,7 @@ select{font:14px var(--f-body);color:var(--fg);background:var(--bg);border:1px s
 .page.a4 .dtb .dl{border-left:1.5pt solid #dde1e8}
 .page.a4 .dcor{display:inline-block;width:7pt;height:7pt;border-radius:50%;margin-right:5pt;vertical-align:-.5pt}
 .page.a4 .dmap{margin:0 0 12pt}
-.page.a4 .dmap canvas{width:100%;height:auto;display:block;border-radius:3pt}
+.page.a4 .dmap canvas,.page.a4 .dmap img.pdfjpg{width:100%;height:auto;display:block;border-radius:3pt}
 .page.a4 .dmt{font-size:8.5pt;margin:0 0 5pt}
 .page.a4 .dtot{display:flex;align-items:center;justify-content:space-between;background:#e7f0fb;border:.75pt solid #b9d3f0;border-radius:5pt;padding:12pt 13pt;margin-top:8pt}
 .page.a4 .dtot b{display:block;color:#0f4c9c;font-size:10pt}
@@ -1806,11 +1806,15 @@ $('pdf').addEventListener('click',async()=>{
   $('pages').querySelectorAll('canvas[data-m]').forEach(cv=>{
     const m=PAGE_MAPS[+cv.dataset.m],v=viewFor(m.key),h=Math.round(W/v.aspect);
     cv.width=W;cv.height=h;composeMap(cv,W,h,hi[m.key],v,m.kind,m.pi);
+    // o PDF guarda o canvas sem compressão (cerca de 2,5 MB por mapa); a cópia em JPEG deixa o arquivo bem menor
+    const im=new Image();im.className='pdfjpg';im.style.cssText=cv.style.cssText;im.src=cv.toDataURL('image/jpeg',.92);cv.style.display='none';cv.after(im);
   });
+  await Promise.all([...$('pages').querySelectorAll('img.pdfjpg')].map(im=>im.decode().catch(()=>{})));
   b.disabled=false;b.textContent='Gerar PDF';
   if(incomplete.length)st('Parte do 3D demorou para carregar em: '+incomplete.join(', ')+'. Confira essas páginas antes de enviar.','err');
   document.title=`Plano de Voo - ${P.name}`;
   if(window.ASA_PDF)await ASA_PDF();else window.print();
+  $('pages').querySelectorAll('img.pdfjpg').forEach(im=>{im.previousElementSibling.style.display='';im.remove()});
   printing=false;document.title=(P.name?P.name+' · ':'')+'Asa';
   applyAspect();draw();renderPageMaps(true);
 });
