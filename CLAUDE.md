@@ -178,7 +178,7 @@ Formatos dos arquivos `.asa`:
 - Fonte: Segoe UI.
 - **Abertura (desde 07/12/2026):** só a animação da Criando Valor (igual à da Central), cerca de 3 s, uma vez por sessão; um clique ou tecla acelera, e é pulada com "reduzir movimento". A versão com a asa varrendo e "ASA" saiu a pedido do usuário.
 - **Sem o nome "ASA" escrito na interface** (pedido de 07/12/2026): as barras mostram só o ícone da asa.
-- **PDF do plano de fotos (desde 07/12/2026):** cores do modelo `Template_PPT_GCV.potx` da Criando Valor: azul-marinho `#2A2352` (nome, cabeçalhos das tabelas, total), azul-petróleo `#0089AE` (títulos das seções, linhas, número do total), cinza-claro `#F4F7F9` (cabeçalho e caixas), bordas `#DCE3EA`. Cabeçalho claro com linha azul-petróleo, logo `app\cv.svg` (vetorizado do símbolo do `central.ico`, anel marinho e asa petróleo como no modelo), nome do empreendimento, "Plano de Voo · Tour Aéreo 360º" e "Grupo Criando Valor" à direita. Os mapas entram como JPEG (cópia `img.pdfjpg` do canvas), para o arquivo ficar perto de 7 MB.
+- **PDF do plano de fotos (desde 07/12/2026):** cores do modelo `Template_PPT_GCV.potx` da Criando Valor: azul-marinho `#2A2352` (nome, cabeçalhos das tabelas, total), azul-petróleo `#0089AE` (títulos das seções, linhas, número do total), cinza-claro `#F4F7F9` (cabeçalho e caixas), bordas `#DCE3EA`. Cabeçalho claro com linha azul-petróleo, logo `app\cv.svg` (vetorizado do símbolo do `central.ico`, anel marinho e asa petróleo como no modelo), nome do empreendimento, "Plano de Voo" e "Grupo Criando Valor" à direita. Os mapas entram como JPEG (cópia `img.pdfjpg` do canvas), para o arquivo ficar perto de 7 MB.
 - O texto da interface é todo em português do Brasil, simples e direto.
 
 ---
