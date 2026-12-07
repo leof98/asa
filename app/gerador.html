@@ -1487,9 +1487,9 @@ function renderPagesNow(){
     .filter(d=>d[1]&&String(d[1]).trim());
   put(el(`<div><div class="dcard">${dados.map(d=>`<div><small>${d[0]}</small><span>${esc(d[1])}</span></div>`).join('')}</div></div>`));
   // 1. Localização
-  putTable(sec(1,'Localização',loc.length,'Captura no centro do eixo do terreno, acima da altura do prédio, mostrando o entorno por meio de hotspots.'),
+  putTable(sec(1,'Localização',loc.length,'Captura no centro do terreno, acima da altura do prédio, mostrando o entorno.'),
     '<colgroup><col style="width:60pt"><col><col style="width:170pt"></colgroup>','<th>#</th><th>Ponto</th><th class="n">Altura de captação (m)</th>',
-    loc.map((h,i)=>`<tr><td>${i+1}</td><td>Ponto central (eixo do terreno)</td><td class="n">${fmt(h,1)}</td></tr>`));
+    loc.map((h,i)=>`<tr><td>${i+1}</td><td>Centro do terreno</td><td class="n">${fmt(h,1)}</td></tr>`));
   put(mapa('loc','loc',0));
   // 2. Implantação 3D (os pontos de inserção do modelo)
   let nS=1;
@@ -1503,7 +1503,7 @@ function renderPagesNow(){
   }
   // 3. Vista dos Andares: duas colunas de andares lado a lado
   const meio=Math.ceil(fl.length/2),cel=(f,c)=>f?`<td${c||''}>${esc(f.n)}</td><td class="n">${fmt(f.h,1)}</td>`:`<td${c||''}></td><td></td>`;
-  putTable(sec(++nS,'Vista dos Andares',flN,`Captação pavimento a pavimento${T>1?` em ${T} pontos, conforme as marcações`:''} (${fl.length} ${fl.length===1?'nível':'níveis'}${T>1?` × ${T} pontos`:''} = ${fotos(flN)}).`),
+  putTable(sec(++nS,'Vista dos Andares',flN,`Captação pavimento a pavimento${T>1?` em ${T} pontos, conforme as marcações`:''} (${fl.length} ${fl.length===1?'andar':'andares'}${T>1?` × ${T} pontos`:''} = ${fotos(flN)}).`),
     '<colgroup><col><col style="width:90pt"><col><col style="width:90pt"></colgroup>','<th>Pavimento</th><th class="n">Altura (m)</th><th class="dl">Pavimento</th><th class="n">Altura (m)</th>',
     Array.from({length:meio},(_,i)=>`<tr>${cel(fl[i])}${cel(fl[i+meio],' class="dl"')}</tr>`));
   // mesma vista da Localização: reaproveita o mesmo mapa (não baixa o 3D de novo)
@@ -1511,8 +1511,8 @@ function renderPagesNow(){
   put(mapa(mesmaVista?'loc':'and','andares',0));
   // 4. Vista do Solo
   putTable(sec(++nS,'Vista do Solo',solN,`Captação com o drone posicionado ${esc(P.solo.where)}, conforme as marcações.`),
-    '<colgroup><col style="width:60pt"><col><col style="width:150pt"><col style="width:60pt"></colgroup>','<th>#</th><th>Distância do terreno (m)</th><th>Alturas (m)</th><th class="n">Fotos</th>',
-    P.solo.d.map((d,i)=>`<tr><td>${i+1}</td><td>${fmt(d,1)}</td><td>${alt(P.solo.hs)}</td><td class="n">${sh}</td></tr>`));
+    '<colgroup><col style="width:60pt"><col><col style="width:150pt"></colgroup>','<th>#</th><th>Distância do terreno (m)</th><th>Alturas (m)</th>',
+    P.solo.d.map((d,i)=>`<tr><td>${i+1}</td><td>${fmt(d,1)}</td><td>${alt(P.solo.hs)}</td></tr>`));
   put(mapa('solo','solo',0));
   // total
   const tot=loc.length+insN+flN+solN;
