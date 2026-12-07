@@ -247,9 +247,7 @@ select{font:14px var(--f-body);color:var(--fg);background:var(--bg);border:1px s
 .page.a4{width:595.28pt;height:841.89pt;font-family:Helvetica,Arial,sans-serif;font-size:10pt;color:#1f2329}
 .page.a4 .body{left:44pt;right:44pt;top:84pt}
 .page.a4 .dhead{position:absolute;left:0;right:0;top:0;height:60pt;background:#11161e;color:#fff;display:flex;align-items:center;padding:0 44pt;gap:9pt}
-.page.a4 .dlogo{display:flex;align-items:center;gap:6pt;padding-right:11pt;margin-right:3pt;border-right:.75pt solid #2c3440}
-.page.a4 .dlogo img{width:30pt;height:auto;display:block}
-.page.a4 .dlogo span{font:600 7pt/1.15 'Segoe UI',Arial,sans-serif;letter-spacing:.8pt;color:#fff}
+.page.a4 .dlogo{width:31pt;height:auto;display:block;margin-right:3pt}
 .page.a4 .dtit b{display:block;font-size:14pt;font-weight:600}
 .page.a4 .dtit small{display:block;font-size:6.5pt;color:#a8b0bc;margin-top:1pt}
 .page.a4 .ddir{margin-left:auto;font-size:7.5pt;color:#c9ced6}
@@ -1460,7 +1458,7 @@ function renderPagesNow(){
   const pages=$('pages');pages.innerHTML='';PAGE_MAPS=[];
   const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
   const LIMIT=790*96/72;let body;
-  const newPage=()=>{const pg=el(`<div class="page a4"><div class="dhead"><span class="dlogo"><img src="cv.svg" alt=""><span>CRIANDO<br>VALOR</span></span><div class="dtit"><b>${esc(P.name||'')}</b><small>Plano de Voo · Tour Aéreo 360º</small></div></div>
+  const newPage=()=>{const pg=el(`<div class="page a4"><div class="dhead"><img class="dlogo" src="cv.png" alt=""><div class="dtit"><b>${esc(P.name||'')}</b><small>Plano de Voo · Tour Aéreo 360º</small></div><span class="ddir">Grupo Criando Valor</span></div>
       <div class="body"></div><div class="dfoot"><span>Praiamar Corporate · Grupo Criando Valor</span><span class="pnum"></span></div></div>`);
     pages.appendChild(pg);body=pg.querySelector('.body')};
   const over=()=>body.offsetTop+body.offsetHeight>LIMIT;

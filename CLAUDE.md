@@ -178,7 +178,7 @@ Formatos dos arquivos `.asa`:
 - Fonte: Segoe UI.
 - **Abertura (desde 07/12/2026):** só a animação da Criando Valor (igual à da Central), cerca de 3 s, uma vez por sessão; um clique ou tecla acelera, e é pulada com "reduzir movimento". A versão com a asa varrendo e "ASA" saiu a pedido do usuário.
 - **Sem o nome "ASA" escrito na interface** (pedido de 07/12/2026): as barras mostram só o ícone da asa.
-- **Cabeçalho do PDF do plano (desde 07/12/2026):** faixa escura `#11161e`, símbolo completo da Criando Valor (`app\cv.svg`, redesenhado em vetor a partir do `central.ico`) com "CRIANDO VALOR", linha fina, nome do empreendimento e "Plano de Voo · Tour Aéreo 360º". Os mapas entram no PDF como JPEG (cópia `img.pdfjpg` do canvas), para o arquivo não passar de ~7 MB.
+- **Cabeçalho do PDF do plano (desde 07/12/2026, modelo B1):** faixa escura `#11161e`, símbolo da Criando Valor (`app\cv.png`, a imagem de 256 px que está dentro do `C:\RenderFarm\Central\central.ico`, sem margens), nome do empreendimento, "Plano de Voo · Tour Aéreo 360º" embaixo e "Grupo Criando Valor" à direita. Os mapas entram no PDF como JPEG (cópia `img.pdfjpg` do canvas), para o arquivo ficar perto de 7 MB.
 - O texto da interface é todo em português do Brasil, simples e direto.
 
 ---
