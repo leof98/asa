@@ -121,7 +121,7 @@ O WebView2 não aceita acentos no atributo `download`: o arquivo sai como "downl
 - O CesiumJS 1.139.0 fica local em `app\cesium\` (sem `index.js`/`index.cjs` e sem as texturas `maki`, `SkyBox` e `NaturalEarthII`). O 3D do Google usa `maximumScreenSpaceError` 8 na edição e 4 no PDF, 18 conexões para `tile.googleapis.com` e `requestRenderMode`.
 - Os mapas do PDF ficam guardados em `<projeto>.fotos\mapa-<vista>.jpg`, com a assinatura da vista no localStorage (`asa.mapas`); o PDF seguinte reaproveita o que não mudou (`ASA_MAPA_LER`/`ASA_MAPA_GRAVAR` na `ponte.js`).
 - Plano de fotos (desde 07/12/2026):
-  - o campo Torres saiu. A Vista dos andares tem "Pontos de captação" (1 ou 2), guardados em `P.flPts`: pontos no referencial da página, em metros; `[[0,0]]` é o centro. Com 2 pontos, cada andar conta 2 fotos, e os pontos são arrastados na aba "Andares" do mapa (`P.andView`). Se essa vista for igual à da Localização, o PDF reaproveita o mesmo mapa;
+  - o campo Torres saiu. A Vista dos andares tem "Pontos de captação" (1 ou 2), guardados em `P.flPts`: pontos no referencial da página, em metros; `[[0,0]]` é o centro. Com 2 pontos, cada andar conta 2 fotos. O 1º é sempre o centro, com as linhas, como no de 1 ponto. O 2º é uma bolinha igual, sem número, arrastada na aba "Andares" do mapa (`P.andView`). Se essa vista for igual à da Localização, o PDF reaproveita o mesmo mapa;
   - a Implantação 3D só aparece no documento se houver pontos, e as seções se renumeram;
   - as distâncias da Vista do solo são sempre metros inteiros.
 - A barra das telas internas tem o ⋯ (`menuAsa` em `comum.js`) com "Salvar como modelo" e "Pasta do empreendimento".
