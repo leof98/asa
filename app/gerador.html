@@ -1051,11 +1051,12 @@ function composeMap(cv,w,h,img,v,pageKind,pi){
   else{ctx.fillStyle='#c9d3dd';ctx.font=`${14*w/800}px Arial, sans-serif`;ctx.textAlign='center';ctx.fillText('Abra esta vista no mapa para carregar a imagem',w/2,h/2-30*w/800)}
   const scale=w/800,pr=proj(w,h,v);
   drawOverlay(ctx,w,h,pr,scale,pageKind,pi);
-  const fs=Math.max(9,9*scale);ctx.font=`${fs}px Arial, sans-serif`;
-  const txt='Imagens: Google'+((P.names&&STREETS.length)||(P.bairro&&BAIRRO)?' · © OpenStreetMap':'');
-  const tw=ctx.measureText(txt).width;
-  ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(w-tw-8*scale,h-fs-6*scale,tw+8*scale,fs+6*scale);
-  ctx.fillStyle='#333';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(txt,w-4*scale,h-3*scale);
+  // crédito pedido pelo Google e pelo OpenStreetMap: pequeno e discreto, sem fundo, com uma sombra leve para ler sobre o mapa
+  const fs=6.5*scale;ctx.font=`${fs}px Arial, sans-serif`;
+  const txt='Google'+((P.names&&STREETS.length)||(P.bairro&&BAIRRO)?' · © OpenStreetMap':'');
+  ctx.textAlign='right';ctx.textBaseline='bottom';
+  ctx.lineWidth=2*scale;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.strokeText(txt,w-4*scale,h-3*scale);
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText(txt,w-4*scale,h-3*scale);
 }
 
 /* ---------- vista 3D (simulador) a partir dos pontos de inserção ---------- */
