@@ -1442,6 +1442,8 @@ $('sf').addEventListener('submit',async e=>{
 function place(la,lo){P.sim.view.auto=true;P.lat=la;P.lon=lo;P.view.lat=la;P.view.lon=lo;P.locView.lat=la;P.locView.lon=lo;if(P.andView){P.andView.lat=la;P.andView.lon=lo}P.ovView.auto=true;P.pts.forEach(p=>p.view.auto=true);SHOTS={};save();draw();loadStreets();loadBairro();renderPages()}
 
 /* ---------- documento ---------- */
+// "5 Pavimento", "6° Andar", "2ºPAV" → "5º Pavimento", "6º Andar", "2º PAV" (o º sempre ao lado do número)
+function comOrdinal(n){return String(n).replace(/^\s*(\d{1,3})\s*(?:[º°ª]\.?|o\.?(?=\s)|\.)?\s*(?=\S)/i,'$1º ')}
 function parseFloors(t){return String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf(':');if(i<0)return null;const v=parseFloat(l.slice(i+1).replace(',','.'));return isFinite(v)?{n:l.slice(0,i).trim(),h:v}:null}).filter(Boolean)}
 const fotos=n=>n+(n===1?' foto':' fotos');
 // cada página de mapa: {key de vista, tipo, índice do ponto, topo em pt, altura em pt}
@@ -1502,7 +1504,7 @@ function renderPagesNow(){
   P.pts.forEach((p,i)=>put(mapa('p'+i,'pt',i,`<p class="dmt"><i class="dcor" style="background:${p.color}"></i><b>${esc(p.name)}</b> · ${fmt(p.dist,1)} m do terreno · alturas ${alt(p.hs)} m</p>`)));
   }
   // 3. Vista dos Andares: duas colunas de andares lado a lado
-  const meio=Math.ceil(fl.length/2),cel=(f,c)=>f?`<td${c||''}>${esc(f.n)}</td><td class="n">${fmt(f.h,1)}</td>`:`<td${c||''}></td><td></td>`;
+  const meio=Math.ceil(fl.length/2),cel=(f,c)=>f?`<td${c||''}>${esc(comOrdinal(f.n))}</td><td class="n">${fmt(f.h,1)}</td>`:`<td${c||''}></td><td></td>`;
   putTable(sec(++nS,'Vista dos Andares',flN,`Captação pavimento a pavimento${T>1?` em ${T} pontos, conforme as marcações`:''} (${fl.length} ${fl.length===1?'andar':'andares'}${T>1?` × ${T} pontos`:''} = ${fotos(flN)}).`),
     '<colgroup><col><col style="width:90pt"><col><col style="width:90pt"></colgroup>','<th>Pavimento</th><th class="n">Altura (m)</th><th class="dl">Pavimento</th><th class="n">Altura (m)</th>',
     Array.from({length:meio},(_,i)=>`<tr>${cel(fl[i])}${cel(fl[i+meio],' class="dl"')}</tr>`));

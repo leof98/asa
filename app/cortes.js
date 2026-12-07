@@ -208,7 +208,7 @@ function aplicar(){
   const usados=LISTA.filter(r=>r.usar&&isFinite(r.cota)&&r.nome.trim()).sort((a,b)=>a.cota-b.cota);
   if(!usados.length)return;
   P.cortesRN=numBR(AJ.rn)||0;P.cortesRef=numBR(AJ.ref)||0;
-  P.floors=usados.map(r=>`${r.nome.trim()}: ${foto(r.cota)}`).join('\n');
+  P.floors=usados.map(r=>`${comOrdinal(r.nome.trim())}: ${foto(r.cota)}`).join('\n');
   P.floorsManual=true;drawBlocks();
   bDirty=true;save();renderPages();scheduleDraw();fechar();
   if(window.aviso)aviso(`${usados.length} andares na Vista dos andares. Dá para ajustar na lista.`);
@@ -309,7 +309,7 @@ async function usarPlanilha(buf){
   if(!t.direto){abrir(t.linhas.map(x=>({nome:x.nome,cota:x.cota,usar:!ehSubsolo(x.nome,x.cota)})).sort((a,b)=>a.cota-b.cota),
     `Li ${t.linhas.length} pavimentos da aba <b>${esc(aba.nome)}</b>. Confira e clique em Usar.`);return}
   const antes=P.floors;
-  P.floors=t.linhas.map(x=>`${x.nome}: ${Math.round(x.foto)}`).join('\n');
+  P.floors=t.linhas.map(x=>`${comOrdinal(x.nome)}: ${Math.round(x.foto)}`).join('\n');
   P.floorsManual=true;drawBlocks();bDirty=true;save();renderPages();scheduleDraw();
   aviso(`${t.linhas.length} andares da aba "${aba.nome}" na Vista dos andares.`,{acoes:[['Desfazer',()=>{P.floors=antes;drawBlocks();bDirty=true;save();renderPages();scheduleDraw()}]],ms:12000});
 }
