@@ -367,7 +367,7 @@ select{font:14px var(--f-body);color:var(--fg);background:var(--bg);border:1px s
       <details class="fonly"><summary>Vista dos andares</summary><div class="in">
         <p class="small" id="flConta" style="margin:2px 0 0"></p>
         <label class="lab" id="floorsBox">Pavimentos (Nome: altura da foto)
-          <textarea id="floors" rows="9" spellcheck="false" placeholder="Use Ler PDF de cortes ou Colar lista do corte"></textarea></label>
+          <textarea id="floors" rows="9" spellcheck="false" placeholder="Use Ler cortes (PDF ou planilha) ou arraste o arquivo para a janela"></textarea></label>
       </div></details>
 
       <details class="fonly"><summary>Vista do solo</summary><div class="in">
@@ -592,7 +592,7 @@ function applyBlocks(){
   const fl=floorsFromForm();
   P.floors=fl.map(f=>`${f.n}: ${f.h}`).join('\n');$('floors').value=P.floors;
 }
-function contaAndares(){const n=parseFloors(P.floors).length;$('flConta').textContent=n?`${n} ${n===1?'andar':'andares'} na lista`:'Nenhum andar ainda: leia o PDF de cortes ou cole a lista.'}
+function contaAndares(){const n=parseFloors(P.floors).length;$('flConta').textContent=n?`${n} ${n===1?'andar':'andares'} na lista`:'Nenhum andar ainda: leia o PDF de cortes ou a planilha de alturas, ou cole a lista.'}
 function drawBlocks(){
   migrateFloors();
   // a lista de pavimentos vem sempre do PDF de cortes ou de uma lista colada (o formulário manual saiu)

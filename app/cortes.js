@@ -214,30 +214,140 @@ function aplicar(){
   if(window.aviso)aviso(`${usados.length} andares na Vista dos andares. Dá para ajustar na lista.`);
 }
 
+/* ---------- planilha de alturas (.xlsx) ----------
+   Abre o .xlsx (é um zip) com o DecompressionStream do próprio navegador, sem biblioteca. Usa os valores que o
+   Excel grava junto das fórmulas. Na aba, acha a linha de títulos: se tiver "Altura da foto" ou "Altura arredondada",
+   as alturas entram direto na Vista dos andares; se só tiver "Corte", abre a revisão como no PDF.
+   Os nomes vêm da coluna "Pavimento" (ou da primeira coluna com texto à esquerda). A tabela acaba na primeira linha vazia. */
+async function unzip(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('o arquivo não é uma planilha .xlsx');
+  const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const arqs={};
+  const td=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const met=dv.getUint16(o+10,true),tam=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);
+    const nome=td.decode(u8.subarray(o+46,o+46+nl));o+=46+nl+xl+cl;
+    arqs[nome]=async()=>{const ini=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),dado=u8.subarray(ini,ini+tam);
+      if(met===0)return td.decode(dado);
+      const st=new Blob([dado]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return td.decode(await new Response(st).arrayBuffer())};
+  }
+  return arqs;
+}
+const xmlDe=t=>new DOMParser().parseFromString(t,'application/xml');
+const tags=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
+async function lerXlsx(buf){
+  const z=await unzip(buf),ler=async n=>z[n]?xmlDe(await z[n]()):null;
+  const wb=await ler('xl/workbook.xml'),rels=await ler('xl/_rels/workbook.xml.rels'),ss=await ler('xl/sharedStrings.xml');
+  if(!wb)throw new Error('o arquivo não é uma planilha .xlsx');
+  const strs=ss?tags(ss,'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+  const alvo={};if(rels)for(const r of tags(rels,'Relationship'))alvo[r.getAttribute('Id')]=r.getAttribute('Target');
+  const abas=[];
+  for(const sh of tags(wb,'sheet')){
+    const rid=sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sh.getAttribute('r:id');
+    let t=alvo[rid]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');
+    const d=await ler(t);if(!d)continue;
+    const cel={};
+    for(const c of tags(d,'c')){
+      const ref=c.getAttribute('r'),tp=c.getAttribute('t'),v=tags(c,'v')[0];let val;
+      if(tp==='s')val=v?strs[+v.textContent]:'';else if(tp==='inlineStr')val=tags(c,'t').map(x=>x.textContent).join('');
+      else if(tp==='str'||tp==='e')val=v?v.textContent:'';else val=v?parseFloat(v.textContent):'';
+      if(val!==''&&val!=null)cel[ref]=val;
+    }
+    abas.push({nome:sh.getAttribute('name'),cel});
+  }
+  return abas;
+}
+const colN=l=>[...l].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
+function tabelaDaAba(aba){
+  // grade linha → coluna → valor
+  const g={};for(const [ref,v] of Object.entries(aba.cel)){const m=ref.match(/^([A-Z]+)(\d+)$/);if(!m)continue;(g[+m[2]]||(g[+m[2]]={}))[colN(m[1])]=v}
+  const linhas=Object.keys(g).map(Number).sort((a,b)=>a-b);
+  const tit=v=>norm(typeof v==='string'?v:'').replace(/\s+/g,' ').trim();
+  for(const L of linhas){
+    let cCorte=0,cFoto=0,cNome=0;
+    for(const [c,v] of Object.entries(g[L])){const t=tit(v);
+      if(t==='corte'||t.startsWith('cota'))cCorte=cCorte||+c;
+      else if(/^altura (da foto|arredondada|do drone|de voo)/.test(t))cFoto=cFoto||+c;
+      else if(/^(pavimento|andar|nivel|nome)s?$/.test(t))cNome=cNome||+c;}
+    if(!cCorte&&!cFoto)continue;
+    const cNum=cFoto||cCorte,out=[];
+    for(let r=L+1;;r++){
+      const lin=g[r];if(!lin)break;
+      let nc=cNome;if(!nc)for(let c=1;c<Math.min(cCorte||cNum,cNum);c++)if(typeof lin[c]==='string'&&lin[c].trim()){nc=c;break}
+      const nome=nc&&typeof lin[nc]==='string'?lin[nc].trim():'';
+      if(!nome&&lin[cNum]==null)break;
+      const num=v=>typeof v==='number'?v:numBR(String(v??'').trim().replace(/^\+/,''));
+      if(!nome)continue;
+      out.push({nome,cota:cCorte?num(lin[cCorte]):null,foto:cFoto?num(lin[cFoto]):null});
+    }
+    const ok=out.filter(x=>isFinite(cFoto?x.foto:x.cota)&&(cFoto?x.foto:x.cota)!=null);
+    if(ok.length)return{direto:!!cFoto,linhas:ok};
+  }
+  return null;
+}
+function escolherAba(abas){
+  if(abas.length===1)return Promise.resolve(abas[0]);
+  const pn=norm(P.name||'').trim(),igual=pn&&abas.find(a=>norm(a.nome).trim()===pn||norm(a.nome).includes(pn)||pn.includes(norm(a.nome).trim()));
+  if(igual)return Promise.resolve(igual);
+  return new Promise(res=>{
+    const d=document.createElement('div');d.className='asadlg';
+    d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="ctAbaT"><h3 id="ctAbaT">Qual aba da planilha?</h3><p>A planilha tem ${abas.length} abas e nenhuma tem o nome deste plano.</p><div class="bt" style="flex-wrap:wrap;justify-content:flex-start"></div><div class="bt"><button type="button" class="sec">Cancelar</button></div></div>`;
+    const bx=d.querySelector('.bt');
+    abas.forEach(a=>{const b=document.createElement('button');b.type='button';b.textContent=a.nome;b.onclick=()=>{d.remove();res(a)};bx.appendChild(b)});
+    d.querySelector('.sec').onclick=()=>{d.remove();res(null)};
+    d.addEventListener('keydown',e=>{if(e.key==='Escape'){d.remove();res(null)}});
+    document.body.appendChild(d);bx.firstElementChild.focus();
+  });
+}
+async function usarPlanilha(buf){
+  const abas=await lerXlsx(buf);
+  const comTabela=abas.filter(a=>tabelaDaAba(a));
+  if(!comTabela.length){aviso('Não achei na planilha uma coluna "Corte" ou "Altura da foto".',{tipo:'erro',ms:10000});return}
+  const aba=await escolherAba(comTabela);if(!aba)return;
+  const t=tabelaDaAba(aba);
+  if(!t.direto){abrir(t.linhas.map(x=>({nome:x.nome,cota:x.cota,usar:!ehSubsolo(x.nome,x.cota)})).sort((a,b)=>a.cota-b.cota),
+    `Li ${t.linhas.length} pavimentos da aba <b>${esc(aba.nome)}</b>. Confira e clique em Usar.`);return}
+  const antes=P.floors;
+  P.floors=t.linhas.map(x=>`${x.nome}: ${Math.round(x.foto)}`).join('\n');
+  P.floorsManual=true;drawBlocks();bDirty=true;save();renderPages();scheduleDraw();
+  aviso(`${t.linhas.length} andares da aba "${aba.nome}" na Vista dos andares.`,{acoes:[['Desfazer',()=>{P.floors=antes;drawBlocks();bDirty=true;save();renderPages();scheduleDraw()}]],ms:12000});
+}
+CT.lerXlsx=lerXlsx;CT.tabelaDaAba=tabelaDaAba;
+
+async function lerArquivo(arq){
+  const b=$('ctLer'),old=b&&b.textContent;if(b){b.disabled=true;b.textContent='Lendo…'}
+  try{
+    const buf=await arq.arrayBuffer();
+    if(/\.xlsx$/i.test(arq.name)){await usarPlanilha(buf);return}
+    if(!/\.pdf$/i.test(arq.name)){aviso('Use o PDF de cortes ou a planilha de alturas (.xlsx).',{tipo:'erro'});return}
+    const r=await lerPdf(new Uint8Array(buf));
+    const lista=parseNiveis(r.paginas);
+    let msg;
+    if(!r.texto)msg=`<b>Este PDF não tem texto</b> (deve ser escaneado), então não dá para ler as cotas. Mande o PDF numa conversa com a Claude, peça a lista "Pavimento: cota" e cole abaixo.`;
+    else if(!lista.length)msg=`Não achei pavimentos com cota em ${r.total} ${r.total===1?'página':'páginas'}. Cole a lista abaixo ou adicione os pavimentos à mão.`;
+    else msg=`Li ${lista.length} pavimentos em ${r.total} ${r.total===1?'página':'páginas'}. <b>Confira nome e cota com o corte</b> antes de usar; as linhas em amarelo fogem do passo normal.`;
+    abrir(lista,msg);
+  }catch(err){aviso('Não consegui ler o arquivo: '+err.message,{tipo:'erro',ms:10000})}
+  finally{if(b){b.disabled=false;b.textContent=old}}
+}
+CT.lerArquivo=lerArquivo;
+
 /* ---------- botões na seção Vista dos andares ---------- */
 function montar(){
   const box=$('flConta');if(!box||$('ctLer'))return;
   const row=document.createElement('div');row.className='ctrow';
-  row.innerHTML=`<button type="button" class="sec" id="ctLer" title="Lê os pavimentos e as cotas do PDF de cortes da construtora, sem IA e sem internet">Ler PDF de cortes…</button>
+  row.innerHTML=`<button type="button" class="sec" id="ctLer" title="Lê os pavimentos do PDF de cortes ou da planilha de alturas (.xlsx). Também dá para arrastar o arquivo para a janela.">Ler cortes (PDF ou planilha)…</button>
     <button type="button" class="sec" id="ctAbrirCola" title="Cola uma lista de pavimentos com a cota do corte">Colar lista do corte…</button>
-    <input type="file" id="ctArq" accept="application/pdf,.pdf" hidden>`;
+    <input type="file" id="ctArq" accept="application/pdf,.pdf,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>`;
   box.parentElement.insertBefore(row,box);
   $('ctLer').onclick=()=>$('ctArq').click();
   $('ctAbrirCola').onclick=()=>abrir([],'');
-  $('ctArq').addEventListener('change',async e=>{
-    const arq=e.target.files[0];e.target.value='';if(!arq)return;
-    const b=$('ctLer'),old=b.textContent;b.disabled=true;b.textContent='Lendo o PDF…';
-    try{
-      const r=await lerPdf(new Uint8Array(await arq.arrayBuffer()));
-      const lista=parseNiveis(r.paginas);
-      let msg;
-      if(!r.texto)msg=`<b>Este PDF não tem texto</b> (deve ser escaneado), então não dá para ler as cotas. Mande o PDF numa conversa com a Claude, peça a lista "Pavimento: cota" e cole abaixo.`;
-      else if(!lista.length)msg=`Não achei pavimentos com cota em ${r.total} ${r.total===1?'página':'páginas'}. Cole a lista abaixo ou adicione os pavimentos à mão.`;
-      else msg=`Li ${lista.length} pavimentos em ${r.total} ${r.total===1?'página':'páginas'}. <b>Confira nome e cota com o corte</b> antes de usar; as linhas em amarelo fogem do passo normal.`;
-      abrir(lista,msg);
-    }catch(err){if(window.aviso)aviso('Não consegui ler o PDF: '+err.message,{tipo:'erro',ms:10000});else alert(err.message)}
-    finally{b.disabled=false;b.textContent=old}
-  });
+  $('ctArq').addEventListener('change',e=>{const arq=e.target.files[0];e.target.value='';if(arq)lerArquivo(arq)});
+  // arrastar o PDF ou a planilha para a janela também funciona (sem isso o WebView abriria o arquivo no lugar do Asa)
+  const temArq=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+  window.addEventListener('dragover',e=>{if(temArq(e)){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+  window.addEventListener('drop',e=>{if(!temArq(e))return;e.preventDefault();const arq=e.dataTransfer.files[0];if(arq)lerArquivo(arq)});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar);else montar();
 window.ASA_CORTES=CT;
