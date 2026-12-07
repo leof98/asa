@@ -1457,7 +1457,7 @@ function renderPagesNow(){
   const pages=$('pages');pages.innerHTML='';PAGE_MAPS=[];
   const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
   const LIMIT=790*96/72;let body;
-  const newPage=()=>{const pg=el(`<div class="page a4"><div class="dhead"><span class="dlogo">GCV</span><div class="dtit"><b>Plano de Voo — Tour Aéreo 360°</b><small>Grupo Criando Valor</small></div><span class="ddir">Captação aérea 360°</span></div>
+  const newPage=()=>{const pg=el(`<div class="page a4"><div class="dhead"><span class="dlogo">GCV</span><div class="dtit"><b>Plano de Voo</b><small>Grupo Criando Valor</small></div><span class="ddir">Tour Aéreo 360º</span></div>
       <div class="body"></div><div class="dfoot"><span>Praiamar Corporate · Grupo Criando Valor</span><span class="pnum"></span></div></div>`);
     pages.appendChild(pg);body=pg.querySelector('.body')};
   const over=()=>body.offsetTop+body.offsetHeight>LIMIT;
@@ -1490,7 +1490,7 @@ function renderPagesNow(){
   put(el(`<div><div class="dcard">${dados.map(d=>`<div><small>${d[0]}</small><span>${esc(d[1])}</span></div>`).join('')}</div></div>`));
   // 1. Localização
   putTable(sec(1,'Localização',loc.length,'Captura no centro do terreno, acima da altura do prédio, mostrando o entorno.'),
-    '<colgroup><col style="width:60pt"><col><col style="width:170pt"></colgroup>','<th>#</th><th>Ponto</th><th class="n">Altura de captação (m)</th>',
+    '<colgroup><col style="width:60pt"><col><col style="width:170pt"></colgroup>','<th>#</th><th>Ponto</th><th class="n">Altura (m)</th>',
     loc.map((h,i)=>`<tr><td>${i+1}</td><td>Centro do terreno</td><td class="n">${fmt(h,1)}</td></tr>`));
   put(mapa('loc','loc',0));
   // 2. Implantação 3D (os pontos de inserção do modelo)
