@@ -1505,7 +1505,7 @@ function renderPagesNow(){
   P.pts.forEach((p,i)=>put(mapa('p'+i,'pt',i,`<p class="dmt"><i class="dcor" style="background:${p.color}"></i><b>${esc(p.name)}</b> · ${fmt(p.dist,1)} m do terreno · alturas ${alt(p.hs)} m</p>`)));
   }
   // 3. Vista dos Andares: duas colunas de andares lado a lado
-  const meio=Math.ceil(fl.length/2),cel=(f,c)=>f?`<td${c||''}>${esc(comOrdinal(f.n))}</td><td class="n">${fmt(f.h,1)}</td>`:`<td${c||''}></td><td></td>`;
+  const meio=Math.ceil(fl.length/2),cel=(f,c)=>f?`<td${c||''}>${esc(comOrdinal(f.n).replace(/\bPavimento\b/gi,'Andar'))}</td><td class="n">${fmt(f.h,1)}</td>`:`<td${c||''}></td><td></td>`;
   putTable(sec(++nS,'Vista dos Andares',flN,`Captação pavimento a pavimento${T>1?` em ${T} pontos, conforme as marcações`:''} (${fl.length} ${fl.length===1?'andar':'andares'}${T>1?` × ${T} pontos`:''} = ${fotos(flN)}).`),
     '<colgroup><col><col style="width:90pt"><col><col style="width:90pt"></colgroup>','<th>Andar</th><th class="n">Altura (m)</th><th class="dl">Andar</th><th class="n">Altura (m)</th>',
     Array.from({length:meio},(_,i)=>`<tr>${cel(fl[i])}${cel(fl[i+meio],' class="dl"')}</tr>`));
