@@ -1458,7 +1458,7 @@ function renderPagesNow(){
   const pages=$('pages');pages.innerHTML='';PAGE_MAPS=[];
   const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
   const LIMIT=790*96/72;let body;
-  const newPage=()=>{const pg=el(`<div class="page a4"><div class="dhead"><img class="dlogo" src="cv.png" alt=""><div class="dtit"><b>${esc(P.name||'')}</b><small>Plano de Voo · Tour Aéreo 360º</small></div><span class="ddir">Grupo Criando Valor</span></div>
+  const newPage=()=>{const pg=el(`<div class="page a4"><div class="dhead"><img class="dlogo" src="cv.svg" alt=""><div class="dtit"><b>${esc(P.name||'')}</b><small>Plano de Voo · Tour Aéreo 360º</small></div><span class="ddir">Grupo Criando Valor</span></div>
       <div class="body"></div><div class="dfoot"><span>Praiamar Corporate · Grupo Criando Valor</span><span class="pnum"></span></div></div>`);
     pages.appendChild(pg);body=pg.querySelector('.body')};
   const over=()=>body.offsetTop+body.offsetHeight>LIMIT;
