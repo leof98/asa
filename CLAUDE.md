@@ -172,12 +172,8 @@ Formatos dos arquivos `.asa`:
   | apagado | `#9d91ae` |
 
 - Fonte: Segoe UI.
-- **Abertura (aprovada, "v2"):**
-  1. toca a animação da Criando Valor;
-  2. a "asa" (o V do logo CV) passa varrendo, apaga "CRIANDO VALOR" e deixa "ASA";
-  3. aparece "ASSISTENTE DE TOUR".
-
-  Tem cerca de 4 s, toca uma vez por sessão, um clique ou tecla acelera, e é pulada com "reduzir movimento".
+- **Abertura (desde 07/12/2026):** só a animação da Criando Valor (igual à da Central), cerca de 3 s, uma vez por sessão; um clique ou tecla acelera, e é pulada com "reduzir movimento". A versão com a asa varrendo e "ASA" saiu a pedido do usuário.
+- **Sem o nome "ASA" escrito na interface** (pedido de 07/12/2026): as barras mostram só o ícone da asa.
 - O texto da interface é todo em português do Brasil, simples e direto.
 
 ---

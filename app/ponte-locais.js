@@ -91,7 +91,7 @@ document.addEventListener('asa:baixado',e=>{
 function barraLocais(){
   const b=document.createElement('div');b.className='asabar';
   b.innerHTML=`<button type="button" class="voltar" id="asaVoltar" title="Voltar à tela inicial">← Início</button>
-    <span class="marca"><img src="asa.svg" alt="">ASA</span><span class="sep"></span>
+    <span class="marca"><img src="asa.svg" alt="Asa"></span><span class="sep"></span>
     <span class="ferr">Locais próximos</span><span class="nome"></span><span class="salvo"></span><span class="sp"></span>
     <button type="button" class="tres" id="asaMais" aria-label="Mais opções" aria-haspopup="menu" title="Mais opções (Ctrl+Z desfaz · Ctrl+P gera o PDF)">⋯</button>`;
   document.body.prepend(b);
