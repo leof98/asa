@@ -9,7 +9,7 @@
 const CT={};
 
 /* ---------- pareamento rótulo ↔ cota ---------- */
-const RE_COTA=/^[+-]?\d{1,3}(?:[.,]\d{2})$/;
+const RE_COTA=/^[+-]?\d{1,3}(?:[.,]\d{2,3})$/;
 const ROTULOS=[
   /\d{1,3}\s*[ºo°ª.]*\s*pav(?:imento|to|\.)?/,
   /pavimento\s*tipo\s*\d*/,
@@ -17,19 +17,20 @@ const ROTULOS=[
   /subsolo\s*\d*/,
   /\bsub\s*-?\s*solo\s*\d*/,
   /barrilete/,
-  /caixa\s*d['`´’\s]*[aá]gua/,
+  /(?:caixa|cx\.?)\s*d['`´’\s]*[aá]gua/,
+  /intermedi[aá]rio/,
   /reservat[oó]rio/,
   /cobertura/,
   /[aá]tico/,
   /mezanino/,
   /pilotis/,
   /embasamento/,
-  /casa\s*de\s*m[aá]quinas/,
+  /casa\s*(?:de\s*)?m[aá]quinas/,
   /implanta[cç][aã]o/,
 ];
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const capitalizar=s=>s.replace(/(^|\s)(\p{Ll})/gu,(m,a,c)=>a+c.toUpperCase());
-const parseCota=t=>parseFloat(t.replace(/^\+/,'').replace(/\.(?=\d{3}\b)/g,'').replace(',','.'));
+const parseCota=t=>{t=t.replace(/^\+/,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');return parseFloat(t)};
 function acharRotulo(texto){
   const n=norm(texto);let ini=Infinity;
   for(const r of ROTULOS){const m=n.match(r);if(m&&m.index<ini)ini=m.index}
@@ -42,7 +43,9 @@ function passosMonotonicos(seq){let i=0,d=0;for(let k=1;k<seq.length;k++){if(seq
 
 function pararPagina(itens){
   const rot=[],cot=[];
-  for(const it of itens){const t=it.str.trim();if(!t)continue;
+  for(const it of itens){let t=it.str.trim();if(!t)continue;
+    const jm=t.match(/^(.*\D)\s+([+-]?\d{1,3}[.,]\d{2,3})$/);
+    if(jm&&acharRotulo(jm[1])){rot.push({x:it.x,y:it.y,nome:acharRotulo(jm[1])});cot.push({x:it.x,y:it.y,valor:parseCota(jm[2]),junto:true});continue}
     if(RE_COTA.test(t))cot.push({x:it.x,y:it.y,valor:parseCota(t)});
     else{const nome=acharRotulo(t);if(nome)rot.push({x:it.x,y:it.y,nome})}}
   if(rot.length<4||!cot.length)return[];
@@ -52,7 +55,7 @@ function pararPagina(itens){
   const pos=p=>vertical?p.y:p.x;
   const ord=[...rot].sort((a,b)=>pos(a)-pos(b));
   const gaps=[];for(let i=1;i<ord.length;i++)gaps.push(Math.abs(pos(ord[i])-pos(ord[i-1])));
-  const R=Math.max(mediana(gaps)*1.6,B*8);
+  const R=Math.max(mediana(gaps)*1.6,B*12);
   const cont=new Map();
   for(const r of rot)for(const c of cot){const dx=c.x-r.x,dy=c.y-r.y;if(Math.hypot(dx,dy)>R)continue;
     const k=`${Math.round(dx/B)},${Math.round(dy/B)}`;cont.set(k,(cont.get(k)||0)+1)}
@@ -74,7 +77,7 @@ function pararPagina(itens){
   return melhor.asg;
 }
 const ehSubsolo=(nome,c)=>c<0||/subsolo|sub-solo|garagem/.test(norm(nome));
-const ehTecnico=nome=>/barrilete|caixa.?d.?agua|reservat|atico|cobertura|implanta|casa de maquina|telhado|laje tecnica|nivel tecnico/.test(norm(nome));
+const ehTecnico=nome=>/barrilete|(?:caixa|cx).?d.?agua|reservat|casa maquina|atico|cobertura|implanta|casa de maquina|telhado|laje tecnica|nivel tecnico/.test(norm(nome));
 function parseNiveis(paginas){
   const vistos=new Set(),out=[];
   for(const itens of paginas)for(const a of pararPagina(itens)){
