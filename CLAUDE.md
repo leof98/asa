@@ -120,6 +120,10 @@ O WebView2 não aceita acentos no atributo `download`: o arquivo sai como "downl
 - O `docx@9.5.1` (iife) é carregado na hora pelo jsdelivr, e o `mp4-muxer@5.2.2` idem. Precisa de internet.
 - O CesiumJS 1.139.0 fica local em `app\cesium\` (sem `index.js`/`index.cjs` e sem as texturas `maki`, `SkyBox` e `NaturalEarthII`). O 3D do Google usa `maximumScreenSpaceError` 8 na edição e 4 no PDF, 18 conexões para `tile.googleapis.com` e `requestRenderMode`.
 - Os mapas do PDF ficam guardados em `<projeto>.fotos\mapa-<vista>.jpg`, com a assinatura da vista no localStorage (`asa.mapas`); o PDF seguinte reaproveita o que não mudou (`ASA_MAPA_LER`/`ASA_MAPA_GRAVAR` na `ponte.js`).
+- Plano de fotos (desde 07/12/2026):
+  - o campo Torres saiu. A Vista dos andares tem "Pontos de captação" (1 ou 2), guardados em `P.flPts`: pontos no referencial da página, em metros; `[[0,0]]` é o centro. Com 2 pontos, cada andar conta 2 fotos, e os pontos são arrastados na aba "Andares" do mapa (`P.andView`). Se essa vista for igual à da Localização, o PDF reaproveita o mesmo mapa;
+  - a Implantação 3D só aparece no documento se houver pontos, e as seções se renumeram;
+  - as distâncias da Vista do solo são sempre metros inteiros.
 - A barra das telas internas tem o ⋯ (`menuAsa` em `comum.js`) com "Salvar como modelo" e "Pasta do empreendimento".
 - A barra de título do Windows é pintada na cor da barra do Asa (#1d093a) por `DwmSetWindowAttribute` (atributos 20, 35 e 36), igual à Central.
 - `ponte.css` esconde `.top`, `#proj` e `.pbar` das páginas originais, que tinham a chave e a lista de projetos do navegador.

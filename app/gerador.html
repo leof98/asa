@@ -330,7 +330,6 @@ select{font:14px var(--f-body);color:var(--fg);background:var(--bg);border:1px s
         </div>
         <div class="row fonly">
           <label class="lab" style="flex:2">Droneiro responsável<input class="txt" id="drone" type="text" placeholder="em branco"></label>
-          <label class="lab" style="flex:1">Torres<input class="txt" id="torres" type="number" min="1" step="1" placeholder="1"></label>
         </div>
       </div></details>
 
@@ -368,6 +367,9 @@ select{font:14px var(--f-body);color:var(--fg);background:var(--bg);border:1px s
         <p class="small" id="flConta" style="margin:2px 0 0"></p>
         <label class="lab" id="floorsBox">Pavimentos (Nome: altura da foto)
           <textarea id="floors" rows="9" spellcheck="false" placeholder="Use Ler cortes (PDF ou planilha) ou arraste o arquivo para a janela"></textarea></label>
+        <label class="lab">Pontos de captação
+          <select class="txt" id="flN"><option value="1">1 ponto (centro do terreno)</option><option value="2">2 pontos (cada andar nos dois)</option></select></label>
+        <p class="small" id="flDica" hidden style="margin:0">Arraste os pontos 1 e 2 no mapa, na aba Andares.</p>
       </div></details>
 
       <details class="fonly"><summary>Vista do solo</summary><div class="in">
@@ -494,7 +496,7 @@ const DEF_PTS=[
 const P={name:'Avenue Park',addr:'Av. Guilhermina, 591 – Guilhermina, Praia Grande',date:'',time:'',
   lat:null,lon:null,W:20,D:36,rot:180,locH:'110, 130',
   floors:DEF_FLOORS,
-  solo:{where:'perto do tapume, na calçada do terreno e no outro lado da rua do terreno',d:[0.5,5,20],hs:'2, 4'},
+  solo:{where:'perto do tapume, na calçada do terreno e no outro lado da rua do terreno',d:[1,5,20],hs:'2, 4'},
   pts:DEF_PTS,ovView:{auto:true},
   view:{lat:null,lon:null,width:230},locView:null,cur:'loc',names:true,hideTop:false,key:''};
 try{
@@ -510,11 +512,17 @@ if(P.view.lat==null&&P.lat!=null){P.view={lat:P.lat,lon:P.lon,width:P.view.width
 if(P.view.lat==null){P.view.lat=P.lat;P.view.lon=P.lon}
 if(!P.locView)P.locView={lat:P.view.lat,lon:P.view.lon,width:P.view.width};
 if(P.cur==='terreno')P.cur='loc';
+function initAndares(){
+  if(!P.andView)P.andView=clone(P.locView);
+  if(!Array.isArray(P.flPts)||!P.flPts.length)P.flPts=(parseInt(P.torres)||1)>1?flPar():[[0,0]];
+}
+function flPar(){const d=Math.max(8,Math.round(P.W/2));return[[-d,0],[d,0]]}
 if(!Array.isArray(P.pts))P.pts=JSON.parse(JSON.stringify(DEF_PTS));
 /* ---------- projetos ---------- */
 const LIBKEY='planovoo.projetos';
-const PFIELDS=['kind','vid','showB','fl','floorsManual','sun','monSent','dateISO','sim','bH','wx','name','addr','date','time','drone','torres','lat','lon','W','D','rot','locH','floors','cortesRN','cortesRef','solo','pts','ovView','view','locView'];
+const PFIELDS=['kind','vid','showB','fl','floorsManual','sun','monSent','dateISO','sim','bH','wx','name','addr','date','time','drone','torres','flPts','andView','lat','lon','W','D','rot','locH','floors','cortesRN','cortesRef','solo','pts','ovView','view','locView'];
 const clone=o=>JSON.parse(JSON.stringify(o));
+initAndares();
 const pick=()=>{const d={};for(const k of PFIELDS)if(P[k]!==undefined)d[k]=clone(P[k]);return d};
 let LIB={list:{},current:null};
 try{LIB=Object.assign(LIB,JSON.parse(localStorage.getItem(LIBKEY)||'{}'))}catch(e){}
@@ -536,12 +544,19 @@ let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{
 function st(t,c){const e=$('st');if(c!=='err')t='';e.textContent=t;e.className='status'+(t?' err':'');e.hidden=!t} // só mostra erros
 
 /* ---------- campos simples ---------- */
-for(const k of['name','date','drone','torres','locH','floors']){$(k).value=P[k]??'';$(k).addEventListener('input',()=>{P[k]=$(k).value;if(k==='floors'){bDirty=true;scheduleDraw()}save();renderPages()})}
+for(const k of['name','date','drone','locH','floors']){$(k).value=P[k]??'';$(k).addEventListener('input',()=>{P[k]=$(k).value;if(k==='floors'){bDirty=true;scheduleDraw()}save();renderPages()})}
 $('soloWhere').value=P.solo.where;$('soloWhere').addEventListener('input',e=>{P.solo.where=e.target.value;save();renderPages()});
 $('soloH').value=P.solo.hs;$('soloH').addEventListener('input',e=>{P.solo.hs=e.target.value;save();renderPages()});
 const soloDText=()=>P.solo.d.map(v=>fmt(v,1)).join('; ');
+// distâncias do solo sempre em metros inteiros (arredonda ao digitar e ao arrastar no mapa)
+const soloInt=a=>a.map(v=>Math.max(0,Math.round(v)));
+P.solo.d=soloInt(P.solo.d);
 $('soloD').value=soloDText();
-$('soloD').addEventListener('input',e=>{P.solo.d=nums(e.target.value);save();draw();renderPages()});
+$('soloD').addEventListener('input',e=>{P.solo.d=soloInt(nums(e.target.value));save();draw();renderPages()});
+$('soloD').addEventListener('change',()=>{$('soloD').value=soloDText()});
+function syncFlN(){$('flN').value=String(Math.min(2,P.flPts.length));$('flDica').hidden=P.flPts.length<2}
+syncFlN();
+$('flN').addEventListener('change',e=>{P.flPts=e.target.value==='2'?flPar():[[0,0]];P.torres='';syncFlN();if(P.flPts.length>1){P.cur='and';drawTabs()}save();draw();renderPages()});
 $('key').value=P.key;
 
 const TF=[['W','Largura da frente','m',4,120,0.5],['D','Profundidade','m',4,150,0.5],['rot','Direção da frente','°',0,359.5,0.5]];
@@ -664,8 +679,8 @@ const takeTitle=t=>(t.title||'').trim()||(t.obs?'Observação':`Take ${takeNum(t
 const takeByKey=k=>isVid()&&k&&k[0]==='k'?P.vid.takes.find(t=>'k'+t.id===k):null;
 const takeIdx=k=>{const t=takeByKey(k);return t?P.vid.takes.indexOf(t):-1};
 function takePts(t){const o=[];if(t.orbit){const r=t.orbit.r;o.push([-r,-r],[r,r])}if(t.point)o.push(t.point);for(const q of t.path||[])o.push(q);return o}
-function viewKeys(){if(isVid())return[...P.vid.takes.filter(t=>t.map).map(t=>'k'+t.id),'sim'];return['loc','solo','ov',...P.pts.map((_,i)=>'p'+i),'sim']}
-function viewKind(k){return k==='loc'?'loc':k==='solo'?'terreno':k==='ov'?'ov':k==='sim'?'sim':k&&k[0]==='k'?'take':'pt'}
+function viewKeys(){if(isVid())return[...P.vid.takes.filter(t=>t.map).map(t=>'k'+t.id),'sim'];return['loc','and','solo','ov',...P.pts.map((_,i)=>'p'+i),'sim']}
+function viewKind(k){return k==='loc'?'loc':k==='and'?'andares':k==='solo'?'terreno':k==='ov'?'ov':k==='sim'?'sim':k&&k[0]==='k'?'take':'pt'}
 function fitView(pts,aspect,margin=1.3,minW=200){
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
@@ -676,6 +691,7 @@ function fitView(pts,aspect,margin=1.3,minW=200){
 function terrCorners(){const x=P.W/2,y=P.D/2;return[[-x,-y],[x,-y],[x,y],[-x,y]]}
 function viewFor(k){
   if(k==='loc')return{...P.locView,aspect:ASPECT.terreno};
+  if(k==='and')return{...P.andView,aspect:ASPECT.terreno};
   if(k==='solo')return{...P.view,aspect:ASPECT.terreno};
   if(k==='ov'){
     const v=P.ovView.auto?fitView([...terrCorners(),...P.pts.map(p=>toPage(...ptLL(p)))],ASPECT.ov,1.25):P.ovView;
@@ -687,12 +703,12 @@ function viewFor(k){
   const v=p.view.auto?fitView([...terrCorners(),toPage(...ptLL(p))],ASPECT.pt,1.55,260):p.view;
   return{lat:v.lat,lon:v.lon,width:v.width,aspect:ASPECT.pt};
 }
-function viewStore(k){if(k[0]==='k')return(takeByKey(k)||{view:P.sim.view}).view;return k==='loc'?P.locView:k==='solo'?P.view:k==='ov'?P.ovView:k==='sim'?P.sim.view:P.pts[+k.slice(1)].view}
+function viewStore(k){if(k[0]==='k')return(takeByKey(k)||{view:P.sim.view}).view;return k==='loc'?P.locView:k==='and'?P.andView:k==='solo'?P.view:k==='ov'?P.ovView:k==='sim'?P.sim.view:P.pts[+k.slice(1)].view}
 function freeze(k){const s=viewStore(k);if(s.auto!==undefined&&s.auto){const v=viewFor(k);Object.assign(s,{auto:false,lat:v.lat,lon:v.lon,width:v.width})}}
 const curView=()=>viewFor(P.cur);
 function setCurWidth(w){freeze(P.cur);viewStore(P.cur).width=w}
 function moveCurView(dLat,dLon){freeze(P.cur);const s=viewStore(P.cur);s.lat+=dLat;s.lon+=dLon}
-function viewName(k){if(k[0]==='k'){const t=takeByKey(k);return t?takeTitle(t):'Take'}return k==='loc'?'Localização':k==='solo'?'Solo':k==='ov'?'Inserção (geral)':k==='sim'?'Simulador':(P.pts[+k.slice(1)]||{}).name||'Ponto'}
+function viewName(k){if(k[0]==='k'){const t=takeByKey(k);return t?takeTitle(t):'Take'}return k==='loc'?'Localização':k==='and'?'Andares':k==='solo'?'Solo':k==='ov'?'Inserção (geral)':k==='sim'?'Simulador':(P.pts[+k.slice(1)]||{}).name||'Ponto'}
 function drawTabs(){
   if(!viewKeys().includes(P.cur))P.cur=viewKeys()[0];
   $('tabs').innerHTML=viewKeys().map(k=>{const p=k[0]==='p'?P.pts[+k.slice(1)]:null;
@@ -950,7 +966,9 @@ function drawOverlay(ctx,w,h,pr,scale,pageKind,pi){
   ctx.strokeStyle=RED;ctx.lineWidth=lw*1.3;ctx.strokeRect(T.x0,T.y0,T.x1-T.x0,T.y1-T.y0);
   ctx.lineWidth=lw;ctx.strokeStyle=RED;
   const cross=()=>{ctx.beginPath();ctx.moveTo(0,T.cy);ctx.lineTo(w,T.cy);ctx.moveTo(T.cx,0);ctx.lineTo(T.cx,h);ctx.stroke()};
-  if(pageKind==='loc'||pageKind==='andares'){cross();dot(ctx,T.cx,T.cy,7*scale,'#fff',RED,1.5*scale)}
+  if(pageKind==='loc'||(pageKind==='andares'&&P.flPts.length<2)){cross();dot(ctx,T.cx,T.cy,7*scale,'#fff',RED,1.5*scale)}
+  if(pageKind==='andares'&&P.flPts.length>1)P.flPts.forEach((q,i)=>{const [x,y]=pr.toScr(...fromPage(...q));dot(ctx,x,y,10*scale,RED,'#fff',2*scale);
+    ctx.font=`700 ${11*scale*(P.dotScale??1)}px Arial, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(String(i+1),x,y+.5*scale)});
   if(pageKind==='solo'||pageKind==='terreno'){
     cross();
     for(const d of P.solo.d){const [x,y]=pr.toScr(...soloLL(d));dot(ctx,x,y,6*scale,'#fff',RED,1.5*scale)}
@@ -1314,7 +1332,7 @@ function draw(){
   drawOverlay(ctx,MAP.width,MAP.height,proj(MAP.width,MAP.height,v),dpr*w/800,kind,kind==='pt'?+P.cur.slice(1):kind==='take'?takeIdx(P.cur):0);
   $('takebar').hidden=kind!=='take';if(kind==='take')syncTakebar();
   setCamera(v);if(kind!=='sim')scheduleCapture();
-  const fixed=P.cur==='loc'||P.cur==='solo';$('auto').hidden=fixed;$('center').hidden=!fixed;
+  const fixed=P.cur==='loc'||P.cur==='and'||P.cur==='solo';$('auto').hidden=fixed;$('center').hidden=!fixed;
   syncFields();
 }
 let capT=null,SHOTS={};
@@ -1343,6 +1361,7 @@ function hitTest(x,y,pr){
     if(kind==='pt'&&i!==+P.cur.slice(1))continue;
     const [px,py]=pr.toScr(...ptLL(P.pts[i]));if(Math.hypot(px-x,py-y)<14)return{what:'p',i};
   }
+  if(kind==='andares'&&P.flPts.length>1)for(let i=P.flPts.length-1;i>=0;i--){const [px,py]=pr.toScr(...fromPage(...P.flPts[i]));if(Math.hypot(px-x,py-y)<14)return{what:'fp',i}}
   if(kind==='sim'){const [px,py]=pr.toScr(...ptLL(P.sim));if(Math.hypot(px-x,py-y)<16)return{what:'sim'}}
   if(kind==='terreno')for(let i=0;i<P.solo.d.length;i++){const [px,py]=pr.toScr(...soloLL(P.solo.d[i]));if(Math.hypot(px-x,py-y)<12)return{what:'s',i}}
   const T=terrainScreen(pr);
@@ -1383,8 +1402,10 @@ MAP.addEventListener('pointermove',e=>{
       const [la,lo]=fromPage(px,py),bearing=n360(deg(Math.atan2((lo-P.lon)*mx(P.lat),(la-P.lat)*MY)));
       p.angle=Math.round(n180(P.rot-bearing));p.dist=dist;
       if(drag.what==='p')drawPtListValues(drag.i);else syncSim();
+    }else if(drag.what==='fp'){
+      P.flPts[drag.i]=[Math.round(px),Math.round(py)];
     }else if(drag.what==='s'){
-      P.solo.d[drag.i]=Math.max(0,+(-py-P.D/2).toFixed(1));$('soloD').value=soloDText();
+      P.solo.d[drag.i]=Math.max(0,Math.round(-py-P.D/2));$('soloD').value=soloDText();
     }
   }
   save();scheduleDraw();renderPages();
@@ -1415,7 +1436,7 @@ $('sf').addEventListener('submit',async e=>{
       b.addEventListener('click',()=>{list.hidden=true;place(+it.lat,+it.lon)});li.appendChild(b);list.appendChild(li)}
   }catch(err){list.innerHTML='<li><button type="button" disabled>Não foi possível buscar agora. Cole as coordenadas do Google Maps.</button></li>'}
 });
-function place(la,lo){P.sim.view.auto=true;P.lat=la;P.lon=lo;P.view.lat=la;P.view.lon=lo;P.locView.lat=la;P.locView.lon=lo;P.ovView.auto=true;P.pts.forEach(p=>p.view.auto=true);SHOTS={};save();draw();loadStreets();loadBairro();renderPages()}
+function place(la,lo){P.sim.view.auto=true;P.lat=la;P.lon=lo;P.view.lat=la;P.view.lon=lo;P.locView.lat=la;P.locView.lon=lo;if(P.andView){P.andView.lat=la;P.andView.lon=lo}P.ovView.auto=true;P.pts.forEach(p=>p.view.auto=true);SHOTS={};save();draw();loadStreets();loadBairro();renderPages()}
 
 /* ---------- documento ---------- */
 function parseFloors(t){return String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf(':');if(i<0)return null;const v=parseFloat(l.slice(i+1).replace(',','.'));return isFinite(v)?{n:l.slice(0,i).trim(),h:v}:null}).filter(Boolean)}
@@ -1454,12 +1475,12 @@ function renderPagesNow(){
   const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
   const alt=s=>nums(s).map(h=>fmt(h,1)).join(' · ')||'—';
 
-  const loc=nums(P.locH),fl=parseFloors(P.floors),T=Math.max(1,parseInt(P.torres)||1);
+  const loc=nums(P.locH),fl=parseFloors(P.floors),T=Math.max(1,P.flPts.length);
   const flN=fl.length*T,sh=nums(P.solo.hs).length,solN=P.solo.d.length*sh;
   const insN=P.pts.reduce((a,p)=>a+nums(p.hs).length,0);
   newPage();
   // capa: nome e quadro de dados (o que estiver em branco não aparece)
-  const dados=[['Endereço',P.addr],['Droneiro responsável',P.drone],['Torres',T>1?String(T):''],['Data da captação',[P.date,P.time].filter(x=>x&&String(x).trim()).join(' · ')||'a definir']]
+  const dados=[['Endereço',P.addr],['Droneiro responsável',P.drone],['Data da captação',[P.date,P.time].filter(x=>x&&String(x).trim()).join(' · ')||'a definir']]
     .filter(d=>d[1]&&String(d[1]).trim());
   put(el(`<div><div class="dcard">${dados.map(d=>`<div><small>${d[0]}</small><span>${esc(d[1])}</span></div>`).join('')}</div></div>`));
   // 1. Localização
@@ -1468,26 +1489,31 @@ function renderPagesNow(){
     loc.map((h,i)=>`<tr><td>${i+1}</td><td>Ponto central (eixo do terreno)</td><td class="n">${fmt(h,1)}</td></tr>`));
   put(mapa('loc','loc',0));
   // 2. Implantação 3D (os pontos de inserção do modelo)
+  let nS=1;
   const ks=[...new Set(P.pts.map(p=>nums(p.hs).length))],np=P.pts.length;
-  putTable(sec(2,'Implantação 3D',insN,`Captação em ${np} ${np===1?'ponto':'pontos'}${np?` (${esc(lista(P.pts.map(p=>p.name)))})`:''}${ks.length===1&&ks[0]?` com ${ks[0]} ${ks[0]===1?'altura':'alturas'} cada`:''}, totalizando ${fotos(insN)}; pode haver deslocamento conforme os prédios vizinhos.`),
+  if(np){
+  putTable(sec(++nS,'Implantação 3D',insN,`Captação em ${np} ${np===1?'ponto':'pontos'}${np?` (${esc(lista(P.pts.map(p=>p.name)))})`:''}${ks.length===1&&ks[0]?` com ${ks[0]} ${ks[0]===1?'altura':'alturas'} cada`:''}, totalizando ${fotos(insN)}; pode haver deslocamento conforme os prédios vizinhos.`),
     '<colgroup><col style="width:170pt"><col><col style="width:60pt"><col style="width:80pt"></colgroup>','<th>Ponto</th><th>Alturas (m)</th><th class="n">Fotos</th><th class="n">Distância (m)</th>',
     P.pts.map(p=>`<tr><td><i class="dcor" style="background:${p.color}"></i>${esc(p.name)}</td><td>${alt(p.hs)}</td><td class="n">${nums(p.hs).length}</td><td class="n">${p.dist?fmt(p.dist,1):'—'}</td></tr>`));
   put(mapa('ov','ov',0));
   P.pts.forEach((p,i)=>put(mapa('p'+i,'pt',i,`<p class="dmt"><i class="dcor" style="background:${p.color}"></i><b>${esc(p.name)}</b> · ${fmt(p.dist,1)} m do terreno · alturas ${alt(p.hs)} m</p>`)));
+  }
   // 3. Vista dos Andares: duas colunas de andares lado a lado
   const meio=Math.ceil(fl.length/2),cel=(f,c)=>f?`<td${c||''}>${esc(f.n)}</td><td class="n">${fmt(f.h,1)}</td>`:`<td${c||''}></td><td></td>`;
-  putTable(sec(3,'Vista dos Andares',flN,`Captação pavimento a pavimento (${fl.length} ${fl.length===1?'nível':'níveis'}${T>1?` × ${T} torres`:''} = ${fotos(flN)}).`),
+  putTable(sec(++nS,'Vista dos Andares',flN,`Captação pavimento a pavimento${T>1?` em ${T} pontos, conforme as marcações`:''} (${fl.length} ${fl.length===1?'nível':'níveis'}${T>1?` × ${T} pontos`:''} = ${fotos(flN)}).`),
     '<colgroup><col><col style="width:90pt"><col><col style="width:90pt"></colgroup>','<th>Pavimento</th><th class="n">Altura (m)</th><th class="dl">Pavimento</th><th class="n">Altura (m)</th>',
     Array.from({length:meio},(_,i)=>`<tr>${cel(fl[i])}${cel(fl[i+meio],' class="dl"')}</tr>`));
-  put(mapa('loc','andares',0));
+  // mesma vista da Localização: reaproveita o mesmo mapa (não baixa o 3D de novo)
+  const mesmaVista=['lat','lon','width'].every(k=>Math.abs((P.andView[k]||0)-(P.locView[k]||0))<1e-7);
+  put(mapa(mesmaVista?'loc':'and','andares',0));
   // 4. Vista do Solo
-  putTable(sec(4,'Vista do Solo',solN,`Captação com o drone posicionado ${esc(P.solo.where)}, conforme as marcações.`),
+  putTable(sec(++nS,'Vista do Solo',solN,`Captação com o drone posicionado ${esc(P.solo.where)}, conforme as marcações.`),
     '<colgroup><col style="width:60pt"><col><col style="width:150pt"><col style="width:60pt"></colgroup>','<th>#</th><th>Distância do terreno (m)</th><th>Alturas (m)</th><th class="n">Fotos</th>',
     P.solo.d.map((d,i)=>`<tr><td>${i+1}</td><td>${fmt(d,1)}</td><td>${alt(P.solo.hs)}</td><td class="n">${sh}</td></tr>`));
   put(mapa('solo','solo',0));
   // total
   const tot=loc.length+insN+flN+solN;
-  put(el(`<div class="dtot"><div><b>Total de fotos do plano</b><small>Localização ${loc.length} + Implantação 3D ${insN} + Vista dos Andares ${flN} + Vista do Solo ${solN}</small></div><span>${tot}</span></div>`));
+  put(el(`<div class="dtot"><div><b>Total de fotos do plano</b><small>Localização ${loc.length}${np?` + Implantação 3D ${insN}`:''} + Vista dos Andares ${flN} + Vista do Solo ${solN}</small></div><span>${tot}</span></div>`));
   const all=pages.querySelectorAll('.page');all.forEach((p,i)=>p.querySelector('.pnum').textContent=`${i+1} de ${all.length}`);
   renderPageMaps(true);fitPreview();
 }
@@ -1791,14 +1817,15 @@ function drawProjSelect(){
 }
 function blankProject(){
   return{name:'Novo empreendimento',addr:'',date:'',time:'',lat:P.lat,lon:P.lon,W:20,D:36,rot:180,locH:'110, 130',floors:'',fl:NEW_FL(),floorsManual:false,
-    solo:{where:'perto do tapume, na calçada do terreno e no outro lado da rua do terreno',d:[0.5,5,20],hs:'2, 4'},
+    solo:{where:'perto do tapume, na calçada do terreno e no outro lado da rua do terreno',d:[1,5,20],hs:'2, 4'},
     pts:clone(DEF_PTS),ovView:{auto:true},view:{lat:P.lat,lon:P.lon,width:230},locView:{lat:P.lat,lon:P.lon,width:230}};
 }
 function loadProject(id){
   clearTimeout(saveT);writeLib();
   LIB.current=id;Object.assign(P,clone(LIB.list[id].data));P.showB=LIB.list[id].data.showB;P.kind=LIB.list[id].data.kind||'foto';P.vid=LIB.list[id].data.vid?clone(LIB.list[id].data.vid):null;if(P.kind==='video'&&!P.vid)P.vid=NEW_VID();TOOL=null;
   if(!P.locView)P.locView=clone(P.view);
-  for(const k of['name','date','drone','torres','locH','floors'])$(k).value=P[k]??'';$('q').value=P.addr||'';
+  if(!LIB.list[id].data.flPts)P.flPts=null;if(!LIB.list[id].data.andView)P.andView=null;initAndares();syncFlN();
+  for(const k of['name','date','drone','locH','floors'])$(k).value=P[k]??'';$('q').value=P.addr||'';
   if(!LIB.list[id].data.fl)P.fl=null;drawBlocks();
   $('soloWhere').value=P.solo.where;$('soloH').value=P.solo.hs;$('soloD').value=soloDText();
   SHOTS={};streetsAt=null;STREETS=[];drawWx();if(typeof syncMon==='function')syncMon();
