@@ -135,6 +135,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 .page .dfoot{position:absolute;left:0;right:0;top:806pt;border-top:.75pt solid #dce3ea;padding:10pt 44pt 0;display:flex;justify-content:space-between;font-size:7.5pt;color:#6b7280}
 .page .pnum{font-size:7.5pt}
 .page .dsec{margin-top:6pt}
+.page .dsec.ini:not(:first-child){margin-top:20pt} /* respiro antes de cada seção, menos no topo da página */
 .page .dsh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.2pt solid #0089ae;padding-bottom:3pt;margin-bottom:10pt}
 .page .dsh h3{font-size:13pt;color:#0089ae;margin:0}
 .page .dsh span{font-size:7.5pt;color:#4b5563;align-self:flex-start}
@@ -719,7 +720,7 @@ function renderPagesNow(){
   for(const [tit,gs] of secs){
     const n=gs.reduce((a,g)=>a+g.ps.length,0);
     gs.forEach((g,gi)=>{
-      const lead=el(`<div class="dsec">${gi?'':`<div class="dsh"><h3>${tit}</h3><span>${lugares(n)}</span></div>`}<p class="dcat">${esc(g.c.pl)}</p></div>`);
+      const lead=el(`<div class="dsec${gi?'':' ini'}">${gi?'':`<div class="dsh"><h3>${tit}</h3><span>${lugares(n)}</span></div>`}<p class="dcat">${esc(g.c.pl)}</p></div>`);
       putTable(lead,g.ps.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fresh(p)?timeText(p):''}</td></tr>`));
     });
   }
@@ -783,7 +784,7 @@ $('docxBtn').addEventListener('click',async()=>{
     secs.forEach(([tit,gs],si)=>{
       const n=gs.reduce((a,g)=>a+g.ps.length,0);
       kids.push(Par([T(tit,{size:13,bold:true,color:TEAL}),T('\t'+lugares(n),{size:7.5,color:'4B5563'})],
-        {before:si?6:0,after:10,keep:true,tabs:[{type:D.TabStopType.RIGHT,position:W}],border:{bottom:{style:D.BorderStyle.SINGLE,size:18,color:TEAL,space:3}}}));
+        {before:si?20:0,after:10,keep:true,tabs:[{type:D.TabStopType.RIGHT,position:W}],border:{bottom:{style:D.BorderStyle.SINGLE,size:18,color:TEAL,space:3}}}));
       gs.forEach(g=>{
         kids.push(Par(T(g.c.pl,{size:9.5,bold:true,color:NAVY}),{after:5,keep:true}));
         const th=(t,r)=>cel(T(t,{size:6.5,bold:true,color:NAVY,caps:true}),{head:1,right:r,keep:true});
