@@ -38,7 +38,7 @@ Tudo foi escrito em 26/11/2026, ao fim da versão 0.2.0, e atualizado na 0.2.1 (
 - busca mercados, escolas, praias etc. perto do terreno (Google Places API New, searchNearby);
 - calcula o tempo a pé ou de carro (Google Routes, computeRouteMatrix);
 - tem pré-seleção por nota e por "padrão do empreendimento" (econômico, médio, alto), lugares fixos e redes por padrão;
-- gera o documento "Pontos de localização" em PDF e Word, com o papel timbrado da Criando Valor.
+- gera o documento "Pontos de localização" em PDF e Word, no mesmo visual do PDF do plano de fotos (veja a seção 5).
 
 O nome é **Asa** e o subtítulo é **Assistente de Tour**. É uma ferramenta de um usuário só, num PC só (o `desk-render` do usuário).
 
@@ -179,6 +179,7 @@ Formatos dos arquivos `.asa`:
 - **Abertura (desde 07/12/2026):** só a animação da Criando Valor (igual à da Central), cerca de 3 s, uma vez por sessão; um clique ou tecla acelera, e é pulada com "reduzir movimento". A versão com a asa varrendo e "ASA" saiu a pedido do usuário.
 - **Sem o nome "ASA" escrito na interface** (pedido de 07/12/2026): as barras mostram só o ícone da asa.
 - **PDF do plano de fotos (desde 07/12/2026):** cores do modelo `Template_PPT_GCV.potx` da Criando Valor: azul-marinho `#2A2352` (nome, cabeçalhos das tabelas, total), azul-petróleo `#0089AE` (títulos das seções, linhas, número do total), cinza-claro `#F4F7F9` (cabeçalho e caixas), bordas `#DCE3EA`. Cabeçalho claro com linha azul-petróleo, logo `app\cv.svg` (vetorizado do símbolo do `central.ico`, anel marinho e asa petróleo como no modelo), nome do empreendimento, "Plano de Voo" e "Grupo Criando Valor" à direita. Os mapas entram como JPEG (cópia `img.pdfjpg` do canvas), para o arquivo ficar perto de 7 MB.
+- **Documento dos Locais (desde 08/12/2026):** segue o PDF do plano de fotos. É em A4, sem o papel timbrado, com a mesma faixa clara: o logo, o nome, "Pontos de Localização" e "Grupo Criando Valor". Logo abaixo vem o quadro do endereço. Cada seção ("com ícones" e "com distância") tem um título azul-petróleo com a contagem, e cada categoria tem uma tabela Local | Tempo. O rodapé é o mesmo do plano. O Word (`docx`) monta o mesmo visual: a faixa é uma tabela no cabeçalho da página e o logo vai em PNG, tirado do `cv.svg`.
 - O texto da interface é todo em português do Brasil, simples e direto.
 
 ---
@@ -211,7 +212,7 @@ Formatos dos arquivos `.asa`:
 3. **Sem assinatura digital:** o SmartScreen avisa na primeira abertura. O usuário clica em "Mais informações > Executar assim mesmo".
 4. **Testes:** foram feitos com Playwright, com um host simulado (mock da RPC e do sistema de arquivos em localStorage) e o Google simulado. Esses scripts **não estão no repositório**. Nunca rodou num Windows de verdade além de o usuário abrir a 0.1.0, que abriu normalmente.
 5. **Versão do Locais Próximos:** a que está no Asa é uma versão anterior. Uma versão mais nova, que gerava Word, se perdeu. O Word foi refeito no Asa.
-6. **Word dos Locais:** não inclui as fotos de "Exemplo:" do modelo `Pontos_de_localizacao.docx` do usuário. Inclua se ele pedir.
+6. **Word dos Locais:** não inclui as fotos de "Exemplo:" do antigo modelo `Pontos_de_localizacao.docx`. Inclua só se ele pedir.
 7. **Miniatura dos cards de plano:** decisão do usuário (26/11/2026): os cartões dos planos mostram **sempre o logo da asa**, sem miniatura do mapa. A geração de miniatura saiu da `ponte.js`, e a tela inicial ignora as que já existem. O comando `mini.gravar` continua no host, sem uso.
 8. **Ideia futura,** que ele mencionou, sem compromisso: mais ferramentas no mesmo programa.
 

@@ -78,7 +78,7 @@ const GRAV=LOC_GRAV;
 
 /* ---------- PDF direto e arquivos salvos ---------- */
 window.ASA_PDF=async()=>{
-  try{const c=await ASA.chamar('pdf',{nome:P.name,titulo:`Pontos de localização - ${P.name||'projeto'}`});avisoArquivo('PDF',c)}
+  try{const c=await ASA.chamar('pdf',{nome:P.name,papel:'a4',titulo:`Pontos de localização - ${P.name||'projeto'}`});avisoArquivo('PDF',c)}
   catch(e){aviso('Não consegui gerar o PDF: '+e.message,{tipo:'erro',ms:12000})}
 };
 document.addEventListener('asa:baixado',e=>{
