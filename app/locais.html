@@ -134,8 +134,6 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 .page .ddir{margin-left:auto;font-size:7.5pt;color:#4a5060}
 .page .dfoot{position:absolute;left:0;right:0;top:806pt;border-top:.75pt solid #dce3ea;padding:10pt 44pt 0;display:flex;justify-content:space-between;font-size:7.5pt;color:#6b7280}
 .page .pnum{font-size:7.5pt}
-.page .dcard{display:grid;grid-template-columns:1fr;gap:9pt 18pt;border:.75pt solid #dce3ea;border-radius:5pt;background:#f4f7f9;padding:12pt 11pt;margin-bottom:16pt}
-.page .dcard small{display:block;font-size:6.5pt;color:#6b7280;text-transform:uppercase;letter-spacing:.2pt;margin-bottom:3pt}
 .page .dsec{margin-top:6pt}
 .page .dsh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.2pt solid #0089ae;padding-bottom:3pt;margin-bottom:10pt}
 .page .dsh h3{font-size:13pt;color:#0089ae;margin:0}
@@ -718,7 +716,6 @@ function renderPagesNow(){
     }
   };
   newPage();
-  if(P.addr&&String(P.addr).trim())put(el(`<div class="dcard"><div><small>Endereço</small><span>${esc(P.addr)}</span></div></div>`));
   for(const [tit,gs] of secs){
     const n=gs.reduce((a,g)=>a+g.ps.length,0);
     gs.forEach((g,gi)=>{
@@ -779,11 +776,6 @@ $('docxBtn').addEventListener('click',async()=>{
     const footer=new D.Footer({children:[Par([T('Praiamar Corporate · Grupo Criando Valor',{size:7.5,color:CINZA}),new D.TextRun({font:F,size:15,color:CINZA,children:['\t',D.PageNumber.CURRENT,' de ',D.PageNumber.TOTAL_PAGES]})],
       {before:0,border:{top:{style:D.BorderStyle.SINGLE,size:6,color:BORDA,space:8}},tabs:[{type:D.TabStopType.RIGHT,position:W}]})]});
     const kids=[];
-    // quadro com o endereço
-    if(P.addr&&String(P.addr).trim())kids.push(new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[W],layout:D.TableLayoutType.FIXED,
-      borders:{top:LIN,bottom:LIN,left:LIN,right:LIN,insideHorizontal:NO,insideVertical:NO},
-      rows:[new D.TableRow({children:[new D.TableCell({shading:{fill:CLARO,type:D.ShadingType.CLEAR,color:'auto'},margins:{top:tw(12),bottom:tw(12),left:tw(11),right:tw(11)},
-        children:[Par(T('Endereço',{size:6.5,color:CINZA,caps:true}),{after:3}),Par(T(P.addr,{size:10}))]})]})]}),Par([],{after:16}));
     // seções: título azul-petróleo com a contagem à direita; uma tabela por categoria
     const cel=(text,o={})=>new D.TableCell({children:[Par(text,{right:o.right,keep:o.keep})],shading:o.head?{fill:CLARO,type:D.ShadingType.CLEAR,color:'auto'}:undefined,
       margins:{top:tw(o.head?8:6.5),bottom:tw(o.head?8:6.5),left:tw(6),right:tw(6)},verticalAlign:D.VerticalAlign.CENTER});
