@@ -688,7 +688,9 @@ function docGroups(){
   const byTime=(a,b)=>(((fresh(a)&&useDrive(a))?a.drive:a.walk)??1e9)-(((fresh(b)&&useDrive(b))?b.drive:b.walk)??1e9);
   const on=P.places.filter(p=>p.on);
   const grp=sec=>CATS.map(c=>({c,ps:on.filter(p=>p.cat===c.id&&secOf(p)===sec).sort(byTime)})).filter(g=>g.ps.length);
-  return {on,secs:[['Pontos de interesse com ícones',grp('ico')],['Pontos de interesse com distância',grp('dist')]].filter(x=>x[1].length)};
+  // os de distância não têm ícone: ficam numa tabela só, sem categoria, por tempo
+  const dist=on.filter(p=>secOf(p)==='dist').sort(byTime);
+  return {on,secs:[['Pontos de interesse com ícones',grp('ico')],['Pontos de interesse com distância',dist.length?[{c:null,ps:dist}]:[]]].filter(x=>x[1].length)};
 }
 const lugares=n=>n===1?'1 lugar':n+' lugares';
 function renderPagesNow(){
@@ -720,7 +722,7 @@ function renderPagesNow(){
   for(const [tit,gs] of secs){
     const n=gs.reduce((a,g)=>a+g.ps.length,0);
     gs.forEach((g,gi)=>{
-      const lead=el(`<div class="dsec${gi?'':' ini'}">${gi?'':`<div class="dsh"><h3>${tit}</h3><span>${lugares(n)}</span></div>`}<p class="dcat">${esc(g.c.pl)}</p></div>`);
+      const lead=el(`<div class="dsec${gi?'':' ini'}">${gi?'':`<div class="dsh"><h3>${tit}</h3><span>${lugares(n)}</span></div>`}${g.c?`<p class="dcat">${esc(g.c.pl)}</p>`:''}</div>`);
       putTable(lead,g.ps.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fresh(p)?timeText(p):''}</td></tr>`));
     });
   }
@@ -786,7 +788,7 @@ $('docxBtn').addEventListener('click',async()=>{
       kids.push(Par([T(tit,{size:13,bold:true,color:TEAL}),T('\t'+lugares(n),{size:7.5,color:'4B5563'})],
         {before:si?20:0,after:10,keep:true,tabs:[{type:D.TabStopType.RIGHT,position:W}],border:{bottom:{style:D.BorderStyle.SINGLE,size:18,color:TEAL,space:3}}}));
       gs.forEach(g=>{
-        kids.push(Par(T(g.c.pl,{size:9.5,bold:true,color:NAVY}),{after:5,keep:true}));
+        if(g.c)kids.push(Par(T(g.c.pl,{size:9.5,bold:true,color:NAVY}),{after:5,keep:true}));
         const th=(t,r)=>cel(T(t,{size:6.5,bold:true,color:NAVY,caps:true}),{head:1,right:r,keep:true});
         kids.push(new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[W-wt,wt],layout:D.TableLayoutType.FIXED,
           borders:{top:LIN,bottom:LIN,left:LIN,right:LIN,insideHorizontal:LIN,insideVertical:NO},
