@@ -126,7 +126,7 @@ function barraAsa(){
     <span class="ferr">Plano de voo</span><span class="nome"></span><span class="salvo"></span><span class="sp"></span>
     <button type="button" class="tres" id="asaMais" aria-label="Mais opções" aria-haspopup="menu" title="Mais opções (Ctrl+Z desfaz · Ctrl+P gera o PDF)">⋯</button>`;
   document.body.prepend(b);
-  b.querySelector('#asaVoltar').onclick=async()=>{await GRAV.agora();location.href='index.html'};
+  b.querySelector('#asaVoltar').onclick=async()=>{await GRAV.agora();location.href=asaVoltarPara('index.html#projetos')};
   menuAsa(b.querySelector('#asaMais'),[
     ['Salvar como modelo',salvarModelo],
     ['Pasta do empreendimento',()=>ASA.chamar('pasta.projeto',{nome:P.name})]]);

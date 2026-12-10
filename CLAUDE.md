@@ -26,7 +26,11 @@ Tudo foi escrito em 26/11/2026, ao fim da versão 0.2.0, e atualizado na 0.2.1 (
 
 ## 2. O que é o Asa
 
-É um programa de Windows (.exe) para o trabalho diário do Leonardo, na Criando Valor, que faz tours virtuais imobiliários com drone. Ele junta duas ferramentas que antes eram páginas HTML soltas no navegador.
+É um programa de Windows (.exe) para o trabalho diário do Leonardo, na Criando Valor, que faz tours virtuais imobiliários com drone. Ele junta duas ferramentas que antes eram páginas HTML soltas no navegador e, desde a 0.3.0 (10/12/2026), o controle dos projetos de tour.
+
+**Projetos** (controle, a primeira aba e a que abre por padrão):
+- uma ficha por projeto de tour (ex.: Aldana Empire, da construtora Maximo Aldana): situação (Em andamento/Finalizado) com data de início e de finalização, backup feito (com data), planilha dos tours atualizada (só a caixinha, sem data), links do tour (vários, com nome), pasta do projeto e pasta do backup (escolhidas na janela do Windows; avisa se a pasta sumiu) e histórico (data, tipo Atualização/Observação e texto);
+- é o centro: liga o plano de voo e a lista de locais do empreendimento. Liga pelo arquivo escolhido na ficha ou, se não houver, pelo mesmo nome (sem acento e sem maiúscula). Dali dá para abrir ou criar o plano e a lista (a lista nova já vem com o terreno do plano ligado), e o "← Início" deles volta para a ficha (`asa.voltar`). As abas de planos e de locais continuam como eram.
 
 **Planos de voo** (antes "Gerador de Plano de Voo"):
 - pontos de foto 360° e alturas, num mapa 3D (Cesium + Google Photorealistic 3D Tiles);
@@ -71,13 +75,14 @@ O nome é **Asa** e o subtítulo é **Assistente de Tour**. É uma ferramenta de
 |---|---|
 | `info` | versão e pastas (`pastaProjetos`, `pastaLocais`, `pastaAsa`...) |
 | `config.ler` / `config.gravar` | `%LOCALAPPDATA%\Asa\config.json`; a chave vai à parte, protegida por DPAPI |
-| `proj.listar` / `ler` / `gravar` / `excluir` / `duplicar` | arquivos `.asa`; com `pasta:"locais"` usa `Documentos\Asa\Locais`, senão `Documentos\Asa\Projetos`. Gravar com outro nome renomeia o arquivo, a pasta de fotos e a miniatura |
+| `proj.listar` / `ler` / `gravar` / `excluir` / `duplicar` | arquivos `.asa`; com `pasta:"locais"` usa `Documentos\Asa\Locais`, com `pasta:"controle"` usa `Documentos\Asa\Controle`, senão `Documentos\Asa\Projetos`. Gravar com outro nome renomeia o arquivo, a pasta de fotos e a miniatura |
 | `foto.lista` / `gravar` / `ler` | fotos dos takes de vídeo em `<nome>.fotos\<id>.jpg` |
 | `mini.gravar` | miniatura do card em `Projetos\.miniaturas\<nome>.jpg` |
 | `modelo.listar` / `gravar` / `renomear` / `excluir` | modelos em `Documentos\Asa\Modelos`. `renomear` grava com o nome novo e apaga o arquivo antigo (sem Lixeira) |
 | `contexto` | define o empreendimento atual (`nome`), que decide para onde vão os downloads. Com `arquivo`, define o nome do próximo download (veja a nota abaixo) |
 | `pdf` | `PrintToPdfAsync` em A4 (`papel:"a4"`, plano de fotos) ou Carta (plano de vídeo), margem 0, com fundos, gravado em `Documentos\Asa\<nome>\<titulo>.pdf` |
-| `pasta.projeto` / `abrir` / `mostrar` | abre pastas e arquivos no Explorer |
+| `pasta.projeto` / `abrir` / `mostrar` | abre pastas e arquivos no Explorer (`abrir` também abre links no navegador) |
+| `pasta.escolher` / `pasta.existe` | janela do Windows para escolher uma pasta (`inicial`, `titulo`; devolve "" se cancelar) e se uma pasta existe |
 | `notificar` | balão do Windows |
 | evento `baixado` | a página recebe `asa:baixado` com `{caminho}` ou `{erro}` |
 
@@ -93,6 +98,7 @@ O WebView2 não aceita acentos no atributo `download`: o arquivo sai como "downl
 | `asa.css`, `comum.js` | identidade visual e funções comuns: `ASA.chamar`, `aviso`, `avisoArquivo`, `escH`, `previsaoDia` |
 | `gerador.html` | o gerador de plano de voo (HTML grande, autocontido) com pequenos ajustes para o Asa |
 | `ponte.js` + `ponte.css` | ligação do gerador com o Asa (detalhes abaixo) |
+| `controle.html` + `controle.js` | a ficha de um projeto de tour (seção 2). Grava sozinha em `Documentos\Asa\Controle`, com Ctrl+Z/Ctrl+Y e Ctrl+S; abre por `localStorage['asa.controle']` |
 | `locais.html` | o Locais Próximos, com ajustes para o Asa e botão Word |
 | `ponte-locais.js` | a ponte dos Locais (detalhes abaixo) |
 | `cortes.js` | lê o PDF de cortes da construtora **sem IA** (pdf.js local em `app\pdfjs\`, pareamento rótulo↔cota portado do `gerador-plano-voo/lib/parsePdf.ts`) e abre a revisão: RN, referência do corte, +1,60 m; o resultado vai para a lista manual da Vista dos andares (`P.floors`). Também aceita uma lista colada "Pavimento: cota" e a **planilha de alturas (.xlsx)**, lida sem biblioteca (zip pelo `DecompressionStream`, valores que o Excel grava): coluna "Altura da foto"/"Altura arredondada" entra direto na lista (com Desfazer); só "Corte" abre a revisão; várias abas: usa a do nome do plano ou pergunta. Arrastar o PDF ou o .xlsx para a janela também funciona. Grava `P.cortesRN`/`P.cortesRef` |
@@ -132,6 +138,7 @@ O WebView2 não aceita acentos no atributo `download`: o arquivo sai como "downl
 ```
 Documentos\Asa\Projetos\<nome>.asa          planos de voo (+ <nome>.fotos\, .miniaturas\)
 Documentos\Asa\Locais\<nome>.asa            listas de locais próximos
+Documentos\Asa\Controle\<nome>.asa          fichas de controle dos projetos de tour
 Documentos\Asa\Modelos\<nome>.asa           modelos de plano
 Documentos\Asa\<nome>\                      PDF, Word e vídeos do empreendimento (dos dois)
 %LOCALAPPDATA%\Asa\                         config.json, chave.bin (DPAPI), janela.json, WebView2\
@@ -139,12 +146,15 @@ Documentos\Asa\<nome>\                      PDF, Word e vídeos do empreendiment
 Formatos dos arquivos `.asa`:
 - plano: `{"app":"asa","versao":1,"projeto":{...}}`
 - locais: `{"app":"asa","tipo":"locais","versao":1,"locais":{...}}`
+- controle: `{"app":"asa","tipo":"controle","versao":1,"controle":{name,cliente,status,inicio,fim,backup:{feito,data},planilha,links:[{nome,url}],pasta,pastaBackup,plano,locais,hist:[{data,tipo,texto}]}}` (`plano`/`locais` são nomes de arquivo; vazio = ligar pelo nome)
 
 ### Chaves de localStorage (dentro do perfil do Asa)
 - `planovoo.v1`: configuração do gerador, incluindo `key`. A tela inicial grava ali a chave das Configurações.
 - `planovoo.projetos`: biblioteca do gerador, com só o projeto aberto.
 - `asa.abrir`: projeto que a tela inicial mandou abrir.
 - `locais.v1`, `locais.projetos`, `asa.locais`, `asa.locais.ajustes`: o equivalente nos Locais.
+- `asa.controle`: a ficha aberta (`{arquivo,texto}` ou `{novo,nome,cliente}`).
+- `asa.voltar`: para onde o "← Início" do plano ou dos locais volta (`controle.html` quando foram abertos pela ficha). É lido uma vez (`asaVoltarPara` em `comum.js`) e a tela inicial o apaga ao abrir.
 
 ---
 
@@ -157,6 +167,7 @@ Formatos dos arquivos `.asa`:
   ```
 - **Cuidado ao compilar com mono:** as referências `4.8-api` do mono têm sobrecargas que o .NET Framework do Windows não tem, como `string.TrimEnd(char)`. O programa compila, mas no Windows dá "Método não encontrado" na hora de rodar. Isso já aconteceu na 0.2.0 e foi corrigido com `TrimEnd(new char[] { '.' })`. Prefira compilar com o `Compilar.cmd` no Windows. Se usar mono, use as formas com `char[]`.
 - Mudanças só em `app\` não precisam compilar: basta reabrir o Asa.
+- Pelas ferramentas do Claude, o `Compilar.cmd` às vezes não é achado pelo `cmd` ("não é reconhecido"). Nesse caso rode o mesmo `csc.exe` direto, com os mesmos argumentos do `Compilar.cmd` (foi assim na 0.3.0).
 - O `Asa.exe` não pode ser sobrescrito com o programa aberto. O Windows deixa *renomear* o exe em uso: antes de compilar, `ren Asa.exe Asa.old.exe` (o git ignora o `Asa.old.exe`) e depois rode o `Compilar.cmd`. O usuário só precisa reabrir o Asa.
 
 ---

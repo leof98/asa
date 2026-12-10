@@ -61,10 +61,10 @@ static class Programa
 
 sealed class Janela : Form
 {
-    internal const string Versao = "0.2.2";
+    internal const string Versao = "0.3.0";
     readonly WebView2 web;
     readonly JavaScriptSerializer json = new JavaScriptSerializer();
-    readonly string pastaApp, pastaDados, pastaAsa, pastaProjetos, pastaModelos, pastaLocais;
+    readonly string pastaApp, pastaDados, pastaAsa, pastaProjetos, pastaModelos, pastaLocais, pastaControle;
     string projetoAtual = "", proximoArquivo = "";
     NotifyIcon aviso;
 
@@ -77,7 +77,8 @@ sealed class Janela : Form
         pastaProjetos = Path.Combine(pastaAsa, "Projetos");
         pastaModelos = Path.Combine(pastaAsa, "Modelos");
         pastaLocais = Path.Combine(pastaAsa, "Locais");
-        foreach (string p in new string[] { pastaDados, pastaProjetos, pastaModelos, pastaLocais }) Directory.CreateDirectory(p);
+        pastaControle = Path.Combine(pastaAsa, "Controle");
+        foreach (string p in new string[] { pastaDados, pastaProjetos, pastaModelos, pastaLocais, pastaControle }) Directory.CreateDirectory(p);
 
         Text = "Asa";
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
@@ -198,6 +199,7 @@ sealed class Janela : Form
                     r["pastaAsa"] = pastaAsa;
                     r["pastaProjetos"] = pastaProjetos;
                     r["pastaLocais"] = pastaLocais;
+                    r["pastaControle"] = pastaControle;
                     r["pastaApp"] = pastaApp;
                     return r;
                 }
@@ -281,6 +283,8 @@ sealed class Janela : Form
                     return d;
                 }
             case "abrir": Abrir(Txt(a, "caminho")); return true;
+            case "pasta.escolher": return EscolherPasta(Txt(a, "inicial"), Txt(a, "titulo"));
+            case "pasta.existe": return Directory.Exists(Txt(a, "caminho"));
             case "mostrar":
                 {
                     string p = Txt(a, "caminho");
@@ -332,7 +336,24 @@ sealed class Janela : Form
     // ---------------------------------------------------------------------------------------------------------------
     // Projetos: Documentos\Asa\Projetos\<nome>.asa (JSON), as fotos dos takes em <nome>.fotos\ e a miniatura em .miniaturas\
     // Os Locais próximos usam o mesmo esquema, em Documentos\Asa\Locais (pasta:"locais" no comando)
-    string Base(Dictionary<string, object> a) { return Txt(a, "pasta") == "locais" ? pastaLocais : pastaProjetos; }
+    // e o controle dos projetos de tour em Documentos\Asa\Controle (pasta:"controle")
+    string Base(Dictionary<string, object> a)
+    {
+        string p = Txt(a, "pasta");
+        return p == "locais" ? pastaLocais : p == "controle" ? pastaControle : pastaProjetos;
+    }
+
+    // janela do Windows para escolher uma pasta (pasta do projeto, pasta do backup); "" se cancelar
+    string EscolherPasta(string inicial, string titulo)
+    {
+        using (FolderBrowserDialog d = new FolderBrowserDialog())
+        {
+            d.Description = string.IsNullOrEmpty(titulo) ? "Escolha a pasta" : titulo;
+            d.ShowNewFolderButton = true;
+            if (!string.IsNullOrEmpty(inicial) && Directory.Exists(inicial)) d.SelectedPath = inicial;
+            return d.ShowDialog(this) == DialogResult.OK ? d.SelectedPath : "";
+        }
+    }
     static string Projeto(string b, string arquivo) { return Path.Combine(b, Path.GetFileName(arquivo)); }
     static string PastaFotos(string b, string arquivo) { return Path.Combine(b, Path.GetFileNameWithoutExtension(arquivo) + ".fotos"); }
     static string Miniatura(string b, string arquivo) { return Path.Combine(b, ".miniaturas", Path.GetFileNameWithoutExtension(arquivo) + ".jpg"); }
@@ -394,7 +415,7 @@ sealed class Janela : Form
     string DuplicarProjeto(string b, string arquivo, string nome)
     {
         Dictionary<string, object> d = json.DeserializeObject(File.ReadAllText(Projeto(b, arquivo), Encoding.UTF8)) as Dictionary<string, object>;
-        Dictionary<string, object> p = (d != null && d.ContainsKey("projeto") ? d["projeto"] : d != null && d.ContainsKey("locais") ? d["locais"] : d) as Dictionary<string, object>;
+        Dictionary<string, object> p = (d != null && d.ContainsKey("projeto") ? d["projeto"] : d != null && d.ContainsKey("locais") ? d["locais"] : d != null && d.ContainsKey("controle") ? d["controle"] : d) as Dictionary<string, object>;
         if (p != null) p["name"] = nome;
         string novo = Livre(b, Seguro(nome) + ".asa");
         GravarAtomico(Projeto(b, novo), json.Serialize(d));

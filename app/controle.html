@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto · Asa</title>
+<link rel="stylesheet" href="asa.css">
+<link rel="stylesheet" href="ponte.css">
+<style>
+.pg{padding:18px 22px 60px;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bx{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.bx h3{margin:0 0 12px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2)}
+.campo{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:12px;min-width:0}
+.campo:last-child{margin-bottom:0}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duas .campo{margin-bottom:0}
+#nome{font-size:18px;font-weight:700}
+.seg{max-width:340px}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--fg);padding:8px 0;flex-wrap:wrap}
+.chk input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.chk .data{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}
+.chk+.chk{border-top:1px solid var(--line)}
+input[type=date]{padding:6px 8px}
+.liga{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0}
+.liga .acts{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.liga+.liga{border-top:1px solid var(--line)}
+.liga .rot{font-weight:600;font-size:13.5px}
+.liga .info{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.liga .info small{display:block;color:var(--muted);font-size:12px}
+.liga select{width:150px;padding:6px 8px;font-size:12.5px}
+.liga button,.lk button,.pasta button{padding:6px 11px;font-size:12.5px}
+.lk{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.lk input{padding:6px 9px;font-size:13px;min-width:0}
+.lk .x,.hi .x{background:none;border:0;color:var(--muted);font-size:17px;padding:2px 8px}
+.lk .x:hover,.hi .x:hover{color:var(--warn)}
+.vazio{color:var(--muted);font-size:13px;margin:0 0 10px}
+.pasta{margin-bottom:12px}
+.pasta:last-child{margin-bottom:0}
+.pasta .t{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.pasta .l{display:flex;gap:6px;align-items:center}
+.pasta .c{flex:1;min-width:0;font:12.5px Consolas,ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.pasta .c.nada{color:var(--muted);font-family:"Segoe UI",sans-serif}
+.pasta .falta{color:var(--amb);font-size:12px;margin-top:4px}
+.novoh{display:grid;grid-template-columns:130px 140px minmax(0,1fr) auto;grid-template-areas:"tx tx tx tx" "tp dt . bt";gap:6px;margin-bottom:12px}
+#hTexto{grid-area:tx}#hTipo{grid-area:tp}#hData{grid-area:dt}#hAdd{grid-area:bt}
+.novoh select,.novoh input{padding:6px 8px;font-size:13px;min-width:0}
+.hist{display:flex;flex-direction:column}
+.hi{display:grid;grid-template-columns:82px 96px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.hi .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.hi .tp{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;justify-self:start;border:1px solid}
+.hi .tp.atualizacao{color:var(--acc2);border-color:#4a1d5c}
+.hi .tp.observacao{color:#9fd3ff;border-color:#1d3a5c}
+.hi .tx{white-space:pre-wrap;word-break:break-word}
+@media (max-width:980px){.pg{grid-template-columns:1fr}}
+</style>
+<script src="comum.js"></script>
+</head>
+<body>
+<main class="pg" id="pg" hidden>
+  <div class="col">
+    <section class="bx">
+      <h3>Projeto</h3>
+      <label class="campo">Empreendimento<input type="text" id="nome" placeholder="ex.: Aldana Empire" autocomplete="off"></label>
+      <label class="campo">Construtora (cliente)<input type="text" id="cliente" list="clientes" placeholder="ex.: Maximo Aldana" autocomplete="off"><datalist id="clientes"></datalist></label>
+      <div class="campo">Situação<div class="seg" id="status"><button type="button" data-s="andamento">Em andamento</button><button type="button" data-s="finalizado">Finalizado</button></div></div>
+      <div class="duas">
+        <label class="campo">Início<input type="date" id="inicio"></label>
+        <label class="campo" id="campoFim">Finalização<input type="date" id="fim"></label>
+      </div>
+    </section>
+    <section class="bx">
+      <h3>Controle</h3>
+      <label class="chk"><input type="checkbox" id="backup"> Backup feito <span class="data" id="backupData" hidden>em <input type="date" id="backupDia" aria-label="Data do backup"></span></label>
+      <label class="chk"><input type="checkbox" id="planilha"> Planilha dos tours atualizada</label>
+    </section>
+    <section class="bx">
+      <h3>Plano de voo e locais próximos</h3>
+      <div class="liga" id="ligaPlano"></div>
+      <div class="liga" id="ligaLocais"></div>
+    </section>
+    <section class="bx">
+      <h3>Pastas</h3>
+      <div class="pasta" id="pastaProj"></div>
+      <div class="pasta" id="pastaBkp"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="bx">
+      <h3>Links do tour</h3>
+      <div id="links"></div>
+      <button type="button" class="sec" id="addLink">+ Adicionar link</button>
+    </section>
+    <section class="bx">
+      <h3>Histórico</h3>
+      <div class="novoh">
+        <select id="hTipo" aria-label="Tipo"><option value="atualizacao">Atualização</option><option value="observacao">Observação</option></select>
+        <input type="date" id="hData" aria-label="Data">
+        <input type="text" id="hTexto" placeholder="O que mudou ou o que anotar" aria-label="Texto">
+        <button type="button" id="hAdd">Adicionar</button>
+      </div>
+      <div class="hist" id="hist"></div>
+    </section>
+  </div>
+</main>
+<script src="controle.js"></script>
+</body>
+</html>

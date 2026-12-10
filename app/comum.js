@@ -62,6 +62,9 @@ async function previsaoDia(chave,lat,lon,iso,cfg){
   return{estado:chuva?'chuva':'ok',horas:horas.length,chuva};
 }
 
+// ---- para onde o "← Início" volta: a ficha do projeto, se o plano ou a lista foi aberto por ela ----
+function asaVoltarPara(padrao){const v=localStorage.getItem('asa.voltar');localStorage.removeItem('asa.voltar');return v||padrao}
+
 // ---- menu ⋯ da barra do Asa: itens [rótulo, ação] ----
 function menuAsa(botao,itens){
   let m=null;

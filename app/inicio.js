@@ -1,7 +1,7 @@
 'use strict';
 // Tela inicial do Asa: planos de voo, locais próximos, modelos, configurações e previsão do tempo.
 const $=id=>document.getElementById(id);
-let INFO={},CFG={},PROJ=[],MOD=[],LOC=[],TIPO='foto',ABA='projetos';
+let INFO={},CFG={},PROJ=[],MOD=[],LOC=[],CTL=[],TIPO='foto',ABA='controle';
 
 /* ---------- abas ---------- */
 function aba(nome){
@@ -10,12 +10,13 @@ function aba(nome){
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.dataset.sec!==nome);
   ABA=nome;
   if(nome==='config')$('btConfig').setAttribute('aria-current','page');else $('btConfig').removeAttribute('aria-current');
-  try{history.replaceState(null,'',nome==='projetos'?'index.html':'#'+nome)}catch(e){}
+  try{history.replaceState(null,'',nome==='controle'?'index.html':'#'+nome)}catch(e){}
   if(nome==='config')carregarModelos();
   if(nome==='locais')carregarLocais();
+  if(nome==='controle')carregarControle();
 }
 document.querySelector('.asanav').addEventListener('click',e=>{const a=e.target.dataset.aba;if(a)aba(a)});
-$('btConfig').addEventListener('click',()=>aba(ABA==='config'?'projetos':'config'));
+$('btConfig').addEventListener('click',()=>aba(ABA==='config'?(INFO.pastaControle?'controle':'projetos'):'config'));
 
 /* ---------- menu ⋯ das listas ---------- */
 document.addEventListener('click',e=>{
@@ -23,11 +24,85 @@ document.addEventListener('click',e=>{
   e.stopImmediatePropagation();const ja=menuAberto&&menuAberto.dataset.de===b.dataset.menu;fecharMenu();if(ja)return;
   const m=document.createElement('div');m.className='menu';m.dataset.de=b.dataset.menu;
   m.style.cssText=`position:fixed;right:${Math.round(innerWidth-b.getBoundingClientRect().right)}px;top:${Math.round(b.getBoundingClientRect().bottom+6)}px`;
-  m.innerHTML=b.dataset.menu==='locais'?'<button type="button" data-a="pastaL">Abrir a pasta das listas</button>':'<button type="button" data-a="pasta">Abrir a pasta dos planos</button>';
+  m.innerHTML=b.dataset.menu==='locais'?'<button type="button" data-a="pastaL">Abrir a pasta das listas</button>':b.dataset.menu==='controle'?'<button type="button" data-a="pastaC">Abrir a pasta dos projetos</button>':'<button type="button" data-a="pasta">Abrir a pasta dos planos</button>';
   m.addEventListener('click',ev=>{const a=ev.target.dataset.a;fecharMenu();
     if(a==='pasta')ASA.chamar('abrir',{caminho:INFO.pastaProjetos});
-    if(a==='pastaL')ASA.chamar('abrir',{caminho:INFO.pastaLocais});});
+    if(a==='pastaL')ASA.chamar('abrir',{caminho:INFO.pastaLocais});
+    if(a==='pastaC')ASA.chamar('abrir',{caminho:INFO.pastaControle});});
   document.body.appendChild(m);menuAberto=m;
+});
+
+/* ---------- projetos de tour (controle) ---------- */
+const dataBR=iso=>iso?`${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`:'';
+function lerControle(r){
+  let d={};try{const j=JSON.parse(r.texto);d=j.controle||j}catch(e){}
+  return{arquivo:r.arquivo,modificado:r.modificado,d,nome:d.name||r.arquivo.replace(/\.asa$/,''),cliente:d.cliente||'',fin:d.status==='finalizado'};
+}
+async function carregarControle(){
+  try{CTL=(await ASA.chamar('proj.listar',{pasta:'controle'})).map(lerControle).sort((a,b)=>(a.fin-b.fin)||(b.modificado-a.modificado))}
+  catch(e){CTL=[];aviso('Não consegui ler os projetos: '+e.message,{tipo:'erro'})}
+  desenharControle();
+}
+function chipsControle(x){
+  const d=x.d,b=d.backup||{};
+  const st=x.fin?`<span class="chip fin"><i class="dot"></i>Finalizado${d.fim?' · '+dataBR(d.fim):''}</span>`:'<span class="chip"><i class="dot a"></i>Em andamento</span>';
+  const bk=b.feito?`<span class="chip"><i class="dot"></i>Backup${b.data?' '+ddmm(b.data):''}</span>`:'<span class="chip"><i class="dot r"></i>Sem backup</span>';
+  const pl=d.planilha?'<span class="chip"><i class="dot"></i>Planilha</span>':'<span class="chip"><i class="dot r"></i>Planilha pendente</span>';
+  return st+bk+pl;
+}
+function desenharControle(){
+  const q=$('buscaC').value.trim().toLowerCase();
+  const l=CTL.filter(x=>!q||(x.nome+' '+x.cliente).toLowerCase().includes(q));
+  $('titListaC').textContent=q?`${l.length} de ${CTL.length}`:'';
+  $('listaC').innerHTML=l.map(x=>`<div class="card ctl" role="button" tabindex="0" data-i="${CTL.indexOf(x)}">
+      <button type="button" class="sec mais" data-mais="1" aria-label="Mais opções de ${escH(x.nome)}">⋯</button>
+      <div class="in"><b>${escH(x.nome)}</b><div class="meta">${escH(x.cliente)||'Sem construtora'}${x.d.inicio?' · desde '+dataBR(x.d.inicio):''}</div><div class="ft">${chipsControle(x)}</div></div>
+    </div>`).join('')+`<button type="button" class="novo" id="cardNovoC" style="min-height:120px"><div><span>+</span>Novo projeto</div></button>`;
+  if(!CTL.length)$('listaC').insertAdjacentHTML('afterbegin','<p class="vazio-txt" style="grid-column:1/-1">Nenhum projeto ainda. Crie o primeiro no cartão abaixo.</p>');
+}
+$('buscaC').addEventListener('input',desenharControle);
+async function abrirControle(x){
+  try{
+    const texto=await ASA.chamar('proj.ler',{pasta:'controle',arquivo:x.arquivo});
+    localStorage.setItem('asa.controle',JSON.stringify({arquivo:x.arquivo,texto}));
+    location.href='controle.html';
+  }catch(e){aviso('Não consegui abrir: '+e.message,{tipo:'erro'})}
+}
+$('listaC').addEventListener('click',e=>{
+  if(e.target.closest('#cardNovoC')){novoControle();return}
+  const card=e.target.closest('.card');if(!card)return;
+  const x=CTL[+card.dataset.i];
+  if(e.target.closest('[data-mais]')){
+    e.stopPropagation();fecharMenu();
+    const m=document.createElement('div');m.className='menu';
+    m.innerHTML=`<button type="button" data-m="abrir">Abrir</button>${x.d.pasta?'<button type="button" data-m="pasta">Pasta do projeto</button>':''}${x.d.pastaBackup?'<button type="button" data-m="bkp">Pasta do backup</button>':''}<button type="button" data-m="del" class="perigo">Excluir</button>`;
+    card.appendChild(m);menuAberto=m;
+    m.addEventListener('click',async ev=>{
+      ev.stopPropagation();const a=ev.target.dataset.m;if(!a)return;
+      if(a==='abrir'){fecharMenu();abrirControle(x)}
+      if(a==='pasta'){fecharMenu();ASA.chamar('abrir',{caminho:x.d.pasta})}
+      if(a==='bkp'){fecharMenu();ASA.chamar('abrir',{caminho:x.d.pastaBackup})}
+      if(a==='del'){
+        if(!ev.target.dataset.c){ev.target.dataset.c=1;ev.target.textContent='Confirmar: mandar para a Lixeira';return}
+        fecharMenu();try{await ASA.chamar('proj.excluir',{pasta:'controle',arquivo:x.arquivo});aviso(`"${x.nome}" foi para a Lixeira do Windows. O plano de voo e os locais continuam.`);carregarControle()}catch(er){aviso('Não consegui excluir: '+er.message,{tipo:'erro'})}
+      }
+    });
+    return;
+  }
+  abrirControle(x);
+});
+$('listaC').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click()});
+function novoControle(){
+  $('ctlNome').value='';$('ctlCliente').value='';
+  $('ctlClientes').innerHTML=[...new Set(CTL.map(x=>x.cliente).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')).map(c=>`<option value="${escH(c)}">`).join('');
+  $('dlgControle').hidden=false;setTimeout(()=>$('ctlNome').focus(),30);
+}
+$('ctlCancelar').addEventListener('click',()=>$('dlgControle').hidden=true);
+$('dlgControle').addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgControle').hidden=true;if(e.key==='Enter'&&e.target.tagName==='INPUT')$('ctlCriar').click()});
+$('ctlCriar').addEventListener('click',()=>{
+  const nome=$('ctlNome').value.trim()||'Novo projeto';
+  localStorage.setItem('asa.controle',JSON.stringify({novo:true,nome,cliente:$('ctlCliente').value.trim()}));
+  location.href='controle.html';
 });
 
 /* ---------- projetos ---------- */
@@ -313,13 +388,17 @@ setInterval(()=>verificarPrevisoes(false),3*3600e3);
   try{INFO=await ASA.chamar('info')}catch(e){}
   try{CFG=await ASA.chamar('config.ler')||{}}catch(e){CFG={}}
   chaveParaGerador(CFG.chave);syncChips();
+  localStorage.removeItem('asa.voltar');
   if(CFG.locais)try{localStorage.setItem('asa.locais.ajustes',JSON.stringify(CFG.locais))}catch(e){}
   // Asa.exe antigo (sem a pasta Locais): a aba fica desligada até trocar o programa
+  if(!INFO.pastaControle){const b=document.querySelector('[data-aba=controle]');b.disabled=true;b.title='Precisa do Asa.exe novo (versão 0.3.0): feche e abra o Asa de novo'}
   if(!INFO.pastaLocais){const b=document.querySelector('[data-aba=locais]');b.disabled=true;b.title='Precisa do Asa.exe novo (versão 0.2.0): feche e abra o Asa de novo';if(location.hash==='#locais')location.hash=''}
   $('cfgChave').value=CFG.chave||'';$('cfgAvisos').checked=CFG.avisos!==false;
-  $('cfgPastaProj').textContent=INFO.pastaProjetos||'';$('cfgPastaLoc').textContent=INFO.pastaLocais||'';$('cfgPastaAsa').textContent=INFO.pastaAsa||'';$('cfgVersao').textContent=INFO.versao||'';
+  $('cfgPastaCtl').textContent=INFO.pastaControle||'';$('cfgPastaProj').textContent=INFO.pastaProjetos||'';$('cfgPastaLoc').textContent=INFO.pastaLocais||'';$('cfgPastaAsa').textContent=INFO.pastaAsa||'';$('cfgVersao').textContent=INFO.versao||'';
   await carregarProjetos();
+  const h=location.hash.slice(1);
   if(!CFG.chave)aba('config');
-  else if(['locais','modelos','config'].includes(location.hash.slice(1)))aba(location.hash.slice(1));
+  else if(['projetos','locais','modelos','config'].includes(h))aba(h);
+  else aba(INFO.pastaControle?'controle':'projetos');
   verificarPrevisoes(false);
 })();

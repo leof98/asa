@@ -95,7 +95,7 @@ function barraLocais(){
     <span class="ferr">Locais próximos</span><span class="nome"></span><span class="salvo"></span><span class="sp"></span>
     <button type="button" class="tres" id="asaMais" aria-label="Mais opções" aria-haspopup="menu" title="Mais opções (Ctrl+Z desfaz · Ctrl+P gera o PDF)">⋯</button>`;
   document.body.prepend(b);
-  b.querySelector('#asaVoltar').onclick=async()=>{await LOC_GRAV.agora();location.href='index.html#locais'};
+  b.querySelector('#asaVoltar').onclick=async()=>{await LOC_GRAV.agora();location.href=asaVoltarPara('index.html#locais')};
   menuAsa(b.querySelector('#asaMais'),[['Pasta do empreendimento',()=>ASA.chamar('pasta.projeto',{nome:P.name})]]);
 }
 const ehCampoLoc=el=>el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!/^(checkbox|radio|range|button)$/.test(el.type||''));
